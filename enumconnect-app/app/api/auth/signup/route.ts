@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { createClient } from "@/lib/supabase/server";
 import { signupSchema } from "@/lib/validation/auth";
 import { invalidInput } from "@/lib/validation/errors";
@@ -42,3 +43,6 @@ export async function POST(request: Request) {
     { status: 201 },
   );
 }
+=======
+export { POST } from "@/features/auth/api/signup";
+>>>>>>> origin/main
