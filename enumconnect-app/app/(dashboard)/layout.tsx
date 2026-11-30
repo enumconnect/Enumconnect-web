@@ -10,7 +10,7 @@ export default function DashboardLayout({
     <Suspense
       fallback={
         <div
-          className="grid min-h-screen place-items-center text-[#575757]"
+          className="grid min-h-screen place-items-center text-[#000080]"
           role="status"
         >
           Loading your dashboard...

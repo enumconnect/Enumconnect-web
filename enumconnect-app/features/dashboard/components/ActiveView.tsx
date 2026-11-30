@@ -43,7 +43,9 @@ export function ActiveView({
     summary.spending.waitingApproval +
     summary.spending.serviceFee;
   const targetPct = Math.round(
-    (summary.responsesCollected / summary.responsesTarget) * 100,
+    summary.responsesTarget > 0
+      ? (summary.responsesCollected / summary.responsesTarget) * 100
+      : 0,
   );
 
   return (
@@ -54,8 +56,9 @@ export function ActiveView({
             {getGreeting()}, {firstName}
           </h1>
           <p className="m-0 mt-2 text-[18px] text-[#575757]">
-            {running} {running === 1 ? "project" : "projects"} running.
-            {reviewCount > 0 && ` ${reviewCount} needs your review.`}
+            {running > 0
+              ? `${running} ${running === 1 ? "project" : "projects"} running.${reviewCount > 0 ? ` ${reviewCount} needs your review.` : ""}`
+              : `${projects.length} ${projects.length === 1 ? "project" : "projects"} saved.`}
           </p>
         </div>
         <CreateProjectButton access={access} progress={progress} />
@@ -69,8 +72,16 @@ export function ActiveView({
         />
         <StatCard
           label="Responses collected"
-          value={`${summary.responsesCollected} of ${summary.responsesTarget}`}
-          sub={`${targetPct}% of your target`}
+          value={
+            summary.responsesTarget > 0
+              ? `${summary.responsesCollected} of ${summary.responsesTarget}`
+              : String(summary.responsesCollected)
+          }
+          sub={
+            summary.responsesTarget > 0
+              ? `${targetPct}% of your target`
+              : "No submissions yet"
+          }
         />
         <StatCard
           label="Waiting for your review"

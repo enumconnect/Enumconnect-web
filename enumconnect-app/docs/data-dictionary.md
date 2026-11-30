@@ -44,3 +44,33 @@ Append-only: update, delete and truncate are rejected by triggers.
 | presented_at | When it was presented | Same | System default | TBD |
 
 Evidence that a notice was shown. It does not assert consent is the lawful basis for any processing.
+
+## Migration 2: researcher onboarding and projects
+
+### researcher_profiles (DP-02)
+
+| Column | Purpose | Who can read | Who can write | Retention |
+|---|---|---|---|---|
+| user_id | Links the researcher details to the account | Owner | System (signup trigger) | Life of account |
+| institution, research_area | Researcher affiliation and research focus | Owner | Owner while active | TBD |
+| department, research_level, short_bio | Details shown to enumerators to build trust | Owner | Owner while active | TBD |
+| photo_path | Private Storage object path for the researcher's profile image | Owner (short-lived signed URL) | Owner while active, own folder only | TBD |
+| fieldwork_states | States where the researcher expects to run fieldwork | Owner | Owner while active | TBD |
+| created_at, updated_at | Record keeping | Owner | System | Life of account |
+
+Phone number is optional and is not stored in `researcher_profiles` or counted toward profile completion.
+
+### projects (DP-05)
+
+| Column | Purpose | Who can read | Who can write | Retention |
+|---|---|---|---|---|
+| id | Project identifier | Owner; future project members/assigned enumerators per project policies | System | TBD |
+| owner_id | Researcher who owns the project | Owner | System from authenticated user | Life of project |
+| title, description | Project summary and instructions | Owner; future project members/assigned enumerators per project policies | Owner while active | TBD |
+| location_state, location_lgas | Fieldwork locations | Owner; future project members/assigned enumerators per project policies | Owner while active | TBD |
+| start_date, end_date | Planned fieldwork dates | Owner; future project members/assigned enumerators per project policies | Owner while active | TBD |
+| target_responses | Planned response target | Owner; future project members/assigned enumerators per project policies | Owner while active | TBD |
+| status | Draft, recruiting, active, completed or cancelled | Owner; future project members/assigned enumerators per project policies | Server workflow only | Life of project |
+| created_at, updated_at | Record keeping | Same as row | System | Life of project |
+
+Suspended researchers may read their own project rows and profile photo, but cannot create or edit projects or edit their profile. Deactivated users have no project/profile-photo access. Project reads never grant access to another researcher's projects.

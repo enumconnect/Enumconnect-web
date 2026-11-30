@@ -21,7 +21,7 @@ const signupFields = {
   email: emailSchema,
   password: passwordSchema,
   phone: phoneSchema,
-  fullName: z.string().trim().min(1).max(120).optional(),
+  fullName: z.string().trim().min(1).max(120),
 };
 
 export const signupSchema = z.discriminatedUnion("role", [

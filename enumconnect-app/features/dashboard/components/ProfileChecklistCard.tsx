@@ -8,7 +8,7 @@ import type { ProfileFields } from "../type";
 type Props = { profile: ProfileFields; progress: ProfileProgress };
 
 export function ProfileChecklistCard({ profile, progress }: Props) {
-  const keys = Object.keys(profileFieldLabels) as (keyof ProfileFields)[];
+  const keys = Object.keys(profileFieldLabels) as (keyof typeof profileFieldLabels)[];
 
   return (
     <section className="rounded-[24px] border border-[#D9DEE8] bg-white p-6">
@@ -35,8 +35,26 @@ export function ProfileChecklistCard({ profile, progress }: Props) {
       <ul className="m-0 mt-5 grid list-none gap-3.5 p-0">
         <li className="flex items-center gap-3 text-[15px] text-[#575757]">
           <Tick done />
-          Name, institution, research area
+          Name and email verified
         </li>
+        <li className="flex items-center gap-3 text-[15px] text-[#575757]">
+          <Tick done={Boolean(profile.researchArea)} />
+          <span className="flex-1">Research area</span>
+          {!profile.researchArea ? (
+            <Link
+              href={routes.profileEdit}
+              className="text-[15px] font-bold text-[#000080] hover:underline"
+            >
+              Add
+            </Link>
+          ) : null}
+        </li>
+        {profile.institution ? (
+          <li className="flex items-center gap-3 text-[15px] text-[#575757]">
+            <Tick done />
+            Institution
+          </li>
+        ) : null}
         {keys.map((key) => {
           const done = Boolean(profile[key]);
           return (

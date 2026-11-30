@@ -68,7 +68,7 @@ Assignment statuses (from the PRD) and what each grants an enumerator:
 
 `has_staff_role(role)`, `is_project_member(project_id)`, `has_project_role(project_id, roles[])`, `can_view_sensitive(project_id)`, `is_assigned_enumerator(project_id)` (checks the access-granting status set above), `current_account_type()`.
 
-All return false/null for suspended or deactivated accounts.
+All return false/null for suspended or deactivated accounts. One explicit read-only exception is enforced directly by the owner-scoped policies: suspended researchers can read their own project rows and profile photo so they can review existing work and contact support. They cannot create or edit projects, edit their profile, or access another user's data. Deactivated accounts cannot read those rows.
 
 ## 6. Auditing reads
 

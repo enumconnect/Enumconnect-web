@@ -63,14 +63,14 @@ export function FinishProfileModal({ open, onClose, progress }: Props) {
             Profile {progress.percent}% complete
           </span>
           <span className="text-[13px] text-[#575757]">
-            {progress.missing.length} left
+            {progress.missing.length + (progress.baseComplete ? 0 : 1)} left
           </span>
         </div>
         <MeterBar value={progress.percent} label="Profile completeness" />
 
         <ul className="m-0 mt-5 grid list-none gap-3.5 rounded-2xl border border-[#E4E8F0] bg-[#F8FFFD] p-5">
           <DoneRow>Email verified</DoneRow>
-          <DoneRow>Name, institution, research area</DoneRow>
+          <DoneRow done={progress.baseComplete}>Name and research area</DoneRow>
           {progress.missing.map((key) => (
             <li
               key={key}
@@ -106,15 +106,19 @@ export function FinishProfileModal({ open, onClose, progress }: Props) {
   );
 }
 
-function DoneRow({ children }: { children: React.ReactNode }) {
+function DoneRow({ children, done = true }: { children: React.ReactNode; done?: boolean }) {
   return (
     <li className="flex items-center gap-3 text-[16px] text-[#424242]">
-      <span
-        className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-[#2F9D63] text-white"
-        aria-hidden="true"
-      >
-        <Check size={15} strokeWidth={3.5} />
-      </span>
+      {done ? (
+        <span
+          className="grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-[#2F9D63] text-white"
+          aria-hidden="true"
+        >
+          <Check size={15} strokeWidth={3.5} />
+        </span>
+      ) : (
+        <span className="h-[26px] w-[26px] shrink-0 rounded-full border-2 border-dashed border-[#C9CCE0]" aria-hidden="true" />
+      )}
       {children}
     </li>
   );

@@ -1,9 +1,16 @@
 import type { ProfileFields, Researcher } from "@/features/dashboard/type";
 
-const BASE_PERCENT = 60; // name, email, phone, institution, research area
-const OPTIONAL_WEIGHT = 10; // each of the 4 optional fields
+const BASE_PERCENT = 60;
+const OPTIONAL_WEIGHT = 10;
 
-export const profileFieldLabels: Record<keyof ProfileFields, string> = {
+const completionFields = [
+  "department",
+  "researchLevel",
+  "shortBio",
+  "photoUrl",
+] as const;
+
+export const profileFieldLabels: Record<(typeof completionFields)[number], string> = {
   department: "Department",
   researchLevel: "Research level",
   shortBio: "Short bio",
@@ -11,13 +18,16 @@ export const profileFieldLabels: Record<keyof ProfileFields, string> = {
 };
 
 export function profileProgress(fields: ProfileFields) {
-  const keys = Object.keys(fields) as (keyof ProfileFields)[];
-  const missing = keys.filter((key) => !fields[key]);
+  const missing = completionFields.filter((key) => !fields[key]);
+  const baseComplete = Boolean(fields.researchArea);
 
   return {
-    percent: BASE_PERCENT + (keys.length - missing.length) * OPTIONAL_WEIGHT,
+    percent:
+      (baseComplete ? BASE_PERCENT : 0) +
+      (completionFields.length - missing.length) * OPTIONAL_WEIGHT,
     missing,
-    complete: missing.length === 0,
+    baseComplete,
+    complete: baseComplete && missing.length === 0,
   };
 }
 

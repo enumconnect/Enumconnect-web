@@ -4,7 +4,8 @@ import { routes } from "../lib/routes";
 
 const items = [
   "Email verified",
-  "Name, institution, research area",
+  "Name and research area",
+  "Institution (optional)",
   "Department and research level",
   "Short bio and profile photo",
 ];

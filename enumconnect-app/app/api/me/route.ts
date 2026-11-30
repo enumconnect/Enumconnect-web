@@ -37,5 +37,8 @@ export async function GET() {
     return Response.json({ error: "Not found" }, { status: 404, headers: NO_STORE });
   }
 
-  return Response.json({ profile }, { headers: NO_STORE });
+  return Response.json(
+    { profile, emailVerified: Boolean(user.email_confirmed_at) },
+    { headers: NO_STORE },
+  );
 }

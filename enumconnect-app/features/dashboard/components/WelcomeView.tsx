@@ -71,7 +71,7 @@ export function WelcomeView({ researcher, progress, access }: Props) {
             </div>
             <div className="relative min-h-[240px]">
               <Image
-                src="/images/dashboard-hero.jpg"
+                src="/researcher-photo.png"
                 alt="A field researcher speaking with a community member"
                 fill
                 sizes="(max-width: 768px) 100vw, 400px"

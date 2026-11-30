@@ -41,8 +41,8 @@ export function LoginForm() {
         router.push("/researcher/dashboard");
         return;
       }
-      const { profile } = await me.json();
-      if (profile.account_status === "pending" || profile.account_status === "unverified") {
+      const { profile, emailVerified } = await me.json();
+      if (!emailVerified) {
         router.push(profile.role === "enumerator" ? "/verify-account/enumerator" : "/verify-account/researcher");
       } else if (profile.role === "enumerator") {
         setMessage("You’re signed in, but the enumerator dashboard isn’t available yet.");
