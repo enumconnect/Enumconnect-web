@@ -22,6 +22,14 @@ import {
   noteCls,
   redText,
 } from "@/features/projects/components/WizardParts";
+import {
+  DEFAULT_CONSENT,
+  QuestionnaireStep,
+  isChoice,
+  newSection,
+  type QuestionSection,
+} from "@/features/projects/components/QuestionnaireStep";
+import { RequirementsStep } from "@/features/projects/components/RequirementsStep";
 
 const STEPS = [
   { title: "Basics", note: "Title, topic and objective", action: "Continue" },
@@ -41,7 +49,18 @@ type Draft = {
   sites: string;
   respondents: string;
   enumerators: number;
-  pay: string;
+    pay: string;
+  startDate: string;
+  endDate: string;
+  method: string;
+  languages: string[];
+  education: string;
+  experience: string;
+  otherRequirements: string;
+  questionMode: "build" | "upload";
+  consent: string;
+  sections: QuestionSection[];
+  questionnaireFile: string;
 };
 
 const EMPTY: Draft = {
@@ -53,7 +72,18 @@ const EMPTY: Draft = {
   sites: "",
   respondents: "",
   enumerators: 1,
-  pay: "",
+    pay: "",
+  startDate: "",
+  endDate: "",
+  method: "phone",
+  languages: [],
+  education: "",
+  experience: "",
+  otherRequirements: "",
+  questionMode: "build",
+  consent: DEFAULT_CONSENT,
+  sections: [newSection(1)],
+  questionnaireFile: "",
 };
 
 type Issue = { field: string; message: string; summary: string };
@@ -75,6 +105,27 @@ function validate(step: number, d: Draft): Issue[] {
     if (d.lgas.length === 0) add("lgas", "Add at least one LGA.", "No LGA added");
     if (num(d.respondents) < 1) add("respondents", "Enter how many responses you need.", "Respondents is empty");
     if (num(d.pay) < 1) add("pay", "Enter what each enumerator earns.", "Pay per enumerator is empty");
+  }
+    if (step === 2) {
+    if (!d.startDate) add("startDate", "Choose a start date.", "Start date isn't chosen");
+    if (!d.endDate) add("endDate", "Choose an end date.", "End date isn't chosen");
+    else if (d.startDate && d.endDate < d.startDate)
+      add("endDate", "End date can't be before the start date.", "End date is before the start date");
+    if (d.languages.length === 0) add("languages", "Choose at least one language.", "No language chosen");
+  }
+  if (step === 3) {
+    if (d.questionMode === "upload") {
+      if (!d.questionnaireFile) add("file", "Choose a PDF or Word file.", "No file chosen");
+    } else {
+      const qs = d.sections.flatMap((x) => x.questions);
+      if (qs.length === 0) add("questions", "Add at least one question.", "No questions added");
+      else {
+        if (qs.some((q) => !q.text.trim())) add("questionText", "Every question needs some text.", "A question is empty");
+        if (qs.some((q) => isChoice(q.type) && q.options.filter((o) => o.trim()).length < 2))
+          add("options", "Choice questions need at least two options.", "A choice question has fewer than two options");
+      }
+      if (!d.consent.trim()) add("consent", "Add a consent statement.", "Consent statement is empty");
+    }
   }
   return issues;
 }
@@ -229,6 +280,10 @@ export function CreateProjectWizard() {
                 />
               </div>
             </>
+          ) : step === 2 ? (
+            <RequirementsStep value={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} err={err} />
+          ) : step === 3 ? (
+            <QuestionnaireStep value={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} err={err} />
           ) : step === 1 ? (
             <div className="mt-8 flex flex-col gap-8">
               <Section title="Where" note="Enumerators near these areas are shown your project first.">
