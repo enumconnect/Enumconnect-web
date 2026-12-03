@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 const defaultPoints = [
@@ -86,7 +87,20 @@ export function AuthShell({
   return (
     <div className={`grid min-h-screen w-full grid-cols-[42%_minmax(0,1fr)] overflow-x-hidden bg-[color:var(--color-bg-page)] max-[900px]:grid-cols-1 ${className}`}>
       <aside className="relative min-h-screen overflow-hidden bg-[color:var(--color-primary)] text-[color:var(--color-text-on-action)] max-[900px]:hidden">
-        <Image src="/logo-white.png" alt="EnumConnect" width={120} height={32} priority className="absolute top-[36px] left-[clamp(24px,4.4vw,52px)] h-[32px] w-[120px]" />
+        <Link
+          href="/"
+          aria-label="EnumConnect home"
+          className="absolute top-[36px] left-[clamp(24px,4.4vw,52px)]"
+        >
+          <Image
+            src="/logo-white.png"
+            alt="EnumConnect"
+            width={120}
+            height={32}
+            priority
+            className="h-[32px] w-[120px]"
+          />
+        </Link>
         <div
           role="heading"
           aria-level={1}

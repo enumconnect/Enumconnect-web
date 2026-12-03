@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ChangeEvent, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { PhoneField } from "@/components/ui/FormParts";
@@ -279,11 +280,13 @@ function PasswordInput({
 }
 
 function TermsCheckbox({
+  role,
   checked,
   onChange,
   error,
   className = "",
 }: {
+  role: Role;
   checked: boolean;
   onChange: (value: boolean) => void;
   error?: string;
@@ -291,17 +294,25 @@ function TermsCheckbox({
 }) {
   return (
     <div className={className}>
-      <label className={`flex items-center gap-3 ${note} text-[color:var(--color-text-body)]`}>
+      <div className={`flex items-center gap-3 ${note} text-[color:var(--color-text-body)]`}>
         <input
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           className="size-5 shrink-0 rounded-md accent-[color:var(--color-control-checked)]"
+          aria-label="I agree to the Terms of service and Privacy policy"
         />
         <span>
-          I agree to the <span className={link}>Terms of service</span> and <span className={link}>Privacy policy</span>
+          I agree to the{" "}
+          <Link
+            href={role === "enumerator" ? "/terms?audience=enumerator" : "/terms"}
+            className={link}
+          >
+            Terms of service
+          </Link>{" "}
+          and <span className={link}>Privacy policy</span>
         </span>
-      </label>
+      </div>
       {error ? (
         <span role="alert" className={`mt-2 block ${note} ${red}`}>
           {error}
@@ -497,6 +508,7 @@ export function SignUpForm({
         />
       </div>
       <TermsCheckbox
+        role={role}
         className="mt-6"
         checked={terms}
         onChange={setTerms}
