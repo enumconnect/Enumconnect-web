@@ -36,7 +36,7 @@ export function DashboardShell({
       <header className="sticky top-0 z-30 border-b border-[#E4E8F0] bg-white">
         <div className="mx-auto flex h-[60px] w-[min(calc(100%-32px),1200px)] items-center justify-between gap-6 md:h-[72px]">
           <Link
-            href="/researcher/dashboard"
+            href="/"
             aria-label="EnumConnect home"
             className="shrink-0"
           >
