@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { Button } from "@/components/ui/Button";
 import {
@@ -59,7 +60,10 @@ export default function EnumeratorSignUp() {
         </div>
         <CheckboxRow className="mt-6">
           I agree to the{" "}
-          <span className={`${link} underline`}>Terms of service</span> and{" "}
+          <Link href="/terms?audience=enumerator" className={`${link} underline`}>
+            Terms of service
+          </Link>{" "}
+          and{" "}
           <span className={`${link} underline`}>Privacy policy</span>
         </CheckboxRow>
         <Button fullWidth className="mt-6">
