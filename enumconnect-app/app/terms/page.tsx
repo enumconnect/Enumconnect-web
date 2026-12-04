@@ -1,8 +1,8 @@
+ import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { Footer } from "@/features/landing/components/Footer";
 import { Navbar } from "@/features/landing/components/Navbar";
-import { TermsWrapper } from "./TermsWrapper";
+import TermsWrapper from "./TermsWrapper";
 
 export const metadata: Metadata = {
   title: "Terms of Service | EnumConnect",
