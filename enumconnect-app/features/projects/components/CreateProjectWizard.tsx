@@ -30,6 +30,8 @@ import {
   type QuestionSection,
 } from "@/features/projects/components/QuestionnaireStep";
 import { RequirementsStep } from "@/features/projects/components/RequirementsStep";
+import { DocumentsStep, type DocumentFile, type OtherDocument } from "@/features/projects/components/DocumentsStep";
+import { ReviewStep } from "@/features/projects/components/ReviewStep";
 
 const STEPS = [
   { title: "Basics", note: "Title, topic and objective", action: "Continue" },
@@ -60,7 +62,9 @@ type Draft = {
   questionMode: "build" | "upload";
   consent: string;
   sections: QuestionSection[];
-  questionnaireFile: string;
+    questionnaireFile: string;
+  documents: Record<string, DocumentFile | undefined>;
+  otherDocuments: OtherDocument[];
 };
 
 const EMPTY: Draft = {
@@ -83,7 +87,9 @@ const EMPTY: Draft = {
   questionMode: "build",
   consent: DEFAULT_CONSENT,
   sections: [newSection(1)],
-  questionnaireFile: "",
+    questionnaireFile: "",
+  documents: {},
+  otherDocuments: [],
 };
 
 type Issue = { field: string; message: string; summary: string };
@@ -282,6 +288,10 @@ export function CreateProjectWizard() {
             </>
           ) : step === 2 ? (
             <RequirementsStep value={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} err={err} />
+          ) : step === 4 ? (
+            <DocumentsStep value={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} onEdit={go} />
+          ) : step === 5 ? (
+            <ReviewStep value={draft} onEdit={go} />
           ) : step === 3 ? (
             <QuestionnaireStep value={draft} onChange={(patch) => setDraft((d) => ({ ...d, ...patch }))} err={err} />
           ) : step === 1 ? (
