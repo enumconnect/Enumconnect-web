@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Footer } from "@/features/landing/components/Footer";
 import { Navbar } from "@/features/landing/components/Navbar";
-import { TermsOfService } from "@/features/legal/components/TermsOfService";
+import { TermsWrapper } from "./TermsWrapper";
 
 export const metadata: Metadata = {
   title: "Terms of Service | EnumConnect",
@@ -9,18 +10,14 @@ export const metadata: Metadata = {
     "Read the EnumConnect Terms of Service for researchers and enumerators.",
 };
 
-export default async function TermsPage({
-  searchParams,
-}: PageProps<"/terms">) {
-  const { audience } = await searchParams;
-
+export default function TermsPage() {
   return (
     <div className="bg-[var(--color-bg-page)]">
       <Navbar />
       <main className="pt-[72px] max-[850px]:pt-16">
-        <TermsOfService
-          initialAudience={audience === "enumerator" ? "enumerator" : "researcher"}
-        />
+        <Suspense fallback={null}>
+          <TermsWrapper />
+        </Suspense>
       </main>
       <Footer />
     </div>
