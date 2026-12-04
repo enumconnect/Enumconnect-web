@@ -140,7 +140,8 @@ export function CreateProjectWizard() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [done, setDone] = useState<number[]>([]);
-  const [attempted, setAttempted] = useState(false);
+    const [attempted, setAttempted] = useState(false);
+  const [notice, setNotice] = useState("");
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
   const issues = attempted ? validate(step, draft) : [];
@@ -149,10 +150,27 @@ export function CreateProjectWizard() {
   function go(to: number) {
     setStep(to);
     setAttempted(false);
+        setNotice("");
     window.scrollTo({ top: 0 });
   }
 
+    function publish() {
+    for (let i = 0; i < 4; i++) {
+      if (validate(i, draft).length > 0) {
+        go(i);
+        setAttempted(true);
+        return;
+      }
+    }
+    setDone((d) => (d.includes(step) ? d : [...d, step]));
+    setNotice("All checks passed. Publishing will work once the backend is connected.");
+  }
+
   function next() {
+    if (step === STEPS.length - 1) {
+      publish();
+      return;
+    }
     if (validate(step, draft).length > 0) {
       setAttempted(true);
       return;
@@ -382,6 +400,11 @@ export function CreateProjectWizard() {
             </div>
           )}
 
+          {notice ? (
+            <div role="status" className="mt-6 rounded-[var(--radius-md)] bg-[color:var(--color-banner-bg)] px-4 py-3 text-xs leading-4 font-bold text-[color:var(--color-banner-text)]">
+              {notice}
+            </div>
+          ) : null}
           <div className="mt-10 flex items-center justify-between border-t border-[color:var(--color-border)] pt-6">
             {step === 0 ? (
               <Link href="/researcher/dashboard" className={outline}>
