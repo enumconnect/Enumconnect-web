@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Footer } from "@/features/landing/components/Footer";
 import { Navbar } from "@/features/landing/components/Navbar";
