@@ -3,6 +3,7 @@ export { WelcomeView } from "./components/WelcomeView";
 export { ActiveView } from "./components/ActiveView";
 export { SuspendedView } from "./components/SuspendedView";
 export { CreateProjectButton } from "./components/CreateProjectButton";
+export { ProfileAwareCreateProjectButton } from "./components/ProfileAwareCreateProjectButton";
 export { getResearcher } from "./lib/getResearcher";
 export { getDashboardSummary } from "./lib/getDashboardSummary";
 export { getFirstName, getInitials } from "@/features/dashboard/lib/name";

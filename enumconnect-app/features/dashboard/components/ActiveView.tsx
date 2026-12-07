@@ -8,7 +8,7 @@ import { getGreeting } from "../lib/greeting";
 import { formatNaira } from "../lib/money";
 import type { DashboardSummary, Researcher } from "../type";
 import { AttentionList } from "./AttentionList";
-import { DashboardCreateProjectButton } from "./DashboardCreateProjectButton";
+import { ProfileAwareCreateProjectButton } from "./ProfileAwareCreateProjectButton";
 import { SpendingCard } from "./SpendingCard";
 import { StatCard } from "./StatCard";
 
@@ -53,7 +53,7 @@ export function ActiveView({
             {reviewCount > 0 && ` ${reviewCount} needs your review.`}
           </p>
         </div>
-        <DashboardCreateProjectButton researcher={researcher} />
+        <ProfileAwareCreateProjectButton researcher={researcher} />
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
