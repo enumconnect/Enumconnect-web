@@ -10,6 +10,12 @@ export type ProfileFields = {
 export type Researcher = {
   id: string;
   fullName: string;
+  email: string;
+  phone: string;
+  phoneVerified: boolean;
+  institution: string;
+  researchAreas: string[];
+  fieldworkLocations: string[];
   status: AccountStatus;
   emailVerified: boolean;
   hasNotifications: boolean;

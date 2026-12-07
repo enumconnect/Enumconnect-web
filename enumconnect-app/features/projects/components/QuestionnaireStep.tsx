@@ -89,15 +89,13 @@ export function QuestionnaireStep({
   };
   const addSection = () => setSections([...sections, newSection(sections.length + 1)]);
 
-  let running = 0;
-
   return (
     <div className="mt-6 flex flex-col gap-6">
       <p className={`text-sm leading-5 ${grayText}`}>
         Add the questions enumerators will ask. Build them here, or upload your approved questionnaire and our team will set it up for you.
       </p>
 
-      <div role="radiogroup" aria-label="How to add questions" className="grid grid-cols-2 gap-4">
+      <div role="radiogroup" aria-label="How to add questions" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[
           { id: "build" as const, title: "Build it here", badge: "Recommended", note: "Enumerators fill it out on their phone. Answers come to you in one place, ready to review." },
           { id: "upload" as const, title: "Upload a file", badge: "", note: "PDF or Word. Our team turns it into a form within 1 working day." },
@@ -178,9 +176,10 @@ export function QuestionnaireStep({
             </div>
           </div>
 
-          {sections.map((s) => {
-            const start = running;
-            running += s.questions.length;
+          {sections.map((s, sectionIndex) => {
+            const start = sections
+              .slice(0, sectionIndex)
+              .reduce((count, section) => count + section.questions.length, 0);
             return (
               <section key={s.id} className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-4">
@@ -203,7 +202,7 @@ export function QuestionnaireStep({
                       <li key={q.id}>
                         {open ? (
                           <div className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] p-4">
-                            <div className="grid grid-cols-[1fr_200px] gap-4">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
                               <label className="flex flex-col gap-2">
                                 <span className={labelCls}>Question {start + i + 1}</span>
                                 <input
@@ -250,7 +249,7 @@ export function QuestionnaireStep({
                                 </button>
                               </div>
                             ) : null}
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
                               <label className="flex items-center gap-2 text-xs leading-4 font-semibold text-[color:var(--color-text-body)]">
                                 <button
                                   type="button"
@@ -265,7 +264,7 @@ export function QuestionnaireStep({
                                 </button>
                                 Required
                               </label>
-                              <div className="flex items-center gap-4">
+                              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                                 <button type="button" onClick={() => duplicate(q.id)} className={textBtn}>
                                   Duplicate
                                 </button>
@@ -283,7 +282,7 @@ export function QuestionnaireStep({
                             </div>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[color:var(--color-border)] px-3 py-3">
+                          <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] px-3 py-3 sm:gap-3">
                             <span className={`w-5 text-xs font-semibold ${grayText}`}>{start + i + 1}.</span>
                             <span className="min-w-0 flex-1 truncate text-sm leading-5 text-[color:var(--color-text-primary)]">
                               {q.text || <span className={grayText}>Untitled question</span>}
@@ -307,7 +306,7 @@ export function QuestionnaireStep({
             );
           })}
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={addQuestion}

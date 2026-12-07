@@ -6,10 +6,9 @@ import {
 import { getFirstName } from "../lib/name";
 import { getGreeting } from "../lib/greeting";
 import { formatNaira } from "../lib/money";
-import type { CreateProjectAccess, ProfileProgress } from "../lib/profile";
 import type { DashboardSummary, Researcher } from "../type";
 import { AttentionList } from "./AttentionList";
-import { CreateProjectButton } from "./CreateProjectButton";
+import { DashboardCreateProjectButton } from "./DashboardCreateProjectButton";
 import { SpendingCard } from "./SpendingCard";
 import { StatCard } from "./StatCard";
 
@@ -17,16 +16,12 @@ type Props = {
   researcher: Researcher;
   projects: Project[];
   summary: DashboardSummary;
-  progress: ProfileProgress;
-  access: CreateProjectAccess;
 };
 
 export function ActiveView({
   researcher,
   projects,
   summary,
-  progress,
-  access,
 }: Props) {
   const firstName = getFirstName(researcher.fullName);
 
@@ -58,7 +53,7 @@ export function ActiveView({
             {reviewCount > 0 && ` ${reviewCount} needs your review.`}
           </p>
         </div>
-        <CreateProjectButton access={access} progress={progress} />
+        <DashboardCreateProjectButton researcher={researcher} />
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

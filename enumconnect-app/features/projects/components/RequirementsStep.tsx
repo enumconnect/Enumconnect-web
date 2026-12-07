@@ -49,7 +49,7 @@ export function RequirementsStep({
   return (
     <div className="mt-8 flex flex-col gap-8">
       <Section title="Dates" note="">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField
             label="Start date"
             type="date"
@@ -76,7 +76,7 @@ export function RequirementsStep({
       </Section>
 
       <Section title="Collection method" note="">
-        <div role="radiogroup" aria-label="Collection method" className="grid grid-cols-3 gap-3">
+        <div role="radiogroup" aria-label="Collection method" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {METHODS.map((m) => {
             const on = value.method === m.value;
             return (
@@ -131,7 +131,7 @@ export function RequirementsStep({
           </div>
           <Msg error={err("languages")} />
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectBox
             label="Minimum education"
             value={value.education}

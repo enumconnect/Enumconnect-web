@@ -20,7 +20,7 @@ export function ProjectsPanel({ projects, filters, title, empty }: Props) {
   return (
     <section className="overflow-hidden rounded-[24px] border border-[#D9DEE8] bg-white">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6">
-        <h2 className="m-0 text-[22px] font-extrabold text-[#000080]">
+        <h2 className="m-0 text-[18px] font-extrabold text-[#1a1a1a]">
           {title}
         </h2>
 
