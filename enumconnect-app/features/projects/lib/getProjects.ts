@@ -1,7 +1,8 @@
 import type { Project } from "../types";
 
 export async function getProjects(): Promise<Project[]> {
-  // TODO: replace with a Supabase query using createClient() so RLS applies
+  // API integration: replace these preview rows with the authenticated
+  // researcher-projects endpoint response once it is available.
   return [
     {
       id: "p1",

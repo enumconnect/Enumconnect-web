@@ -160,9 +160,9 @@ export function DocumentsStep({
             ["Methods", METHOD_TEXT[value.method] ?? "Not set"],
             ["Sites", sites],
           ].map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[90px_1fr] gap-4 text-xs leading-4">
+            <div key={k} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 text-xs leading-4 sm:grid-cols-[90px_minmax(0,1fr)] sm:gap-4">
               <dt className={grayText}>{k}</dt>
-              <dd className="text-[color:var(--color-text-body)]">{v}</dd>
+              <dd className="min-w-0 break-words text-[color:var(--color-text-body)]">{v}</dd>
             </div>
           ))}
         </dl>

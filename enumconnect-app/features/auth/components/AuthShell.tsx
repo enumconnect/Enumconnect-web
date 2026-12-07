@@ -86,11 +86,11 @@ export function AuthShell({
 }: ShellContent & { topRight: ReactNode; className?: string; children: ReactNode }) {
   return (
     <div className={`grid min-h-screen w-full grid-cols-[42%_minmax(0,1fr)] overflow-x-hidden bg-[color:var(--color-bg-page)] max-[900px]:grid-cols-1 ${className}`}>
-      <aside className="relative min-h-screen overflow-hidden bg-[color:var(--color-primary)] text-[color:var(--color-text-on-action)] max-[900px]:hidden">
+      <aside className="relative flex min-h-screen flex-col overflow-hidden bg-[color:var(--color-primary)] px-[clamp(24px,4.4vw,52px)] pt-9 pb-9 text-[color:var(--color-text-on-action)] max-[900px]:hidden">
         <Link
           href="/"
           aria-label="EnumConnect home"
-          className="absolute top-[36px] left-[clamp(24px,4.4vw,52px)]"
+          className="relative z-10 inline-flex w-fit"
         >
           <Image
             src="/logo-white.png"
@@ -104,11 +104,11 @@ export function AuthShell({
         <div
           role="heading"
           aria-level={1}
-          className="absolute top-[132px] left-[clamp(24px,4.4vw,52px)] max-w-[calc(100%-104px)] text-[40px] leading-[48px] font-extrabold tracking-[-0.4px]"
+          className="mt-16 max-w-full text-[clamp(30px,3.8vw,40px)] leading-[1.2] font-extrabold tracking-[-0.4px]"
         >
           {headline}
         </div>
-        <ul className="absolute top-[248px] left-[clamp(24px,4.4vw,52px)] flex flex-col gap-3 text-sm leading-5">
+        <ul className="relative z-10 mt-6 flex flex-col gap-3 text-sm leading-5">
           {points.map((t) => (
             <li key={t} className="flex items-center gap-3">
               <Tick />
@@ -116,12 +116,12 @@ export function AuthShell({
             </li>
           ))}
         </ul>
-        <div className="absolute top-[374px] left-[clamp(24px,4.4vw,52px)] aspect-[470/339] w-[min(470px,calc(100%-126px))]">
+        <div className="relative mt-8 aspect-[470/339] w-full max-w-[470px]">
           <div className="absolute top-5 left-5 h-full w-full rounded-2xl bg-[color:var(--color-control-trust)]" />
           <Image src={photo} alt="" fill sizes="(max-width: 900px) 0px, 42vw" className="rounded-2xl object-cover" />
           {card}
         </div>
-        <p className="absolute bottom-[36px] left-[clamp(24px,4.4vw,52px)] text-sm leading-5">Reliable Research. Empowered Professionals.</p>
+        <p className="relative mt-auto pt-8 text-sm leading-5">Reliable Research. Empowered Professionals.</p>
       </aside>
       <main className="relative min-h-screen min-w-0 bg-[color:var(--color-bg-page)]">
         <p className="absolute top-[38px] right-[clamp(24px,4.4vw,52px)] text-sm leading-5 text-[color:var(--color-text-secondary)] max-[900px]:right-6">{topRight}</p>

@@ -162,6 +162,8 @@ export function CreateProjectWizard() {
         return;
       }
     }
+    // API integration: submit the validated project, questionnaire, and
+    // uploaded documents to the project creation endpoint here.
     setDone((d) => (d.includes(step) ? d : [...d, step]));
     setNotice("All checks passed. Publishing will work once the backend is connected.");
   }
@@ -189,22 +191,22 @@ export function CreateProjectWizard() {
     "grid size-6 place-items-center rounded-full border border-[color:var(--color-primary)] text-[color:var(--color-primary)] disabled:opacity-40";
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] px-6 pt-8 pb-16">
+    <div className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-12 sm:px-6 sm:pt-8 sm:pb-16">
       <Link href="/researcher/dashboard" className="inline-flex items-center gap-1 text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
         <Icon size={14}>
           <path d="M16 10H4M8 5l-4 5 4 5" />
         </Icon>
         Back to dashboard
       </Link>
-      <div role="heading" aria-level={1} className="mt-2 text-[32px] leading-10 font-extrabold text-[color:var(--color-text-link)]">
+      <div role="heading" aria-level={1} className="mt-2 text-[clamp(26px,6vw,32px)] leading-tight font-extrabold text-[color:var(--color-text-link)]">
         Create a project
       </div>
       <p className={`mt-1 text-sm leading-5 ${grayText}`}>Six steps. Your draft saves as you go, and nothing is public until you publish.</p>
 
-      <div className="mt-8 grid grid-cols-[320px_1fr] items-start gap-8">
+      <div className="mt-6 grid min-w-0 grid-cols-1 items-start gap-5 lg:mt-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="flex flex-col gap-6">
           <nav aria-label="Project steps" className={`${card} p-2`}>
-            <ol className="flex flex-col">
+            <ol className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-col">
               {STEPS.map((s, i) => {
                 const isDone = done.includes(i) && i !== step;
                 const active = i === step;
@@ -215,7 +217,7 @@ export function CreateProjectWizard() {
                       disabled={!isDone && !active}
                       aria-current={active ? "step" : undefined}
                       onClick={() => go(i)}
-                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left disabled:cursor-default ${
+                      className={`flex h-full w-full items-start gap-2 rounded-lg px-2 py-2 text-left disabled:cursor-default sm:items-center sm:gap-3 sm:px-3 sm:py-3 ${
                         active ? "bg-[color:var(--color-bg-selected)]" : ""
                       }`}
                     >
@@ -236,9 +238,9 @@ export function CreateProjectWizard() {
                           i + 1
                         )}
                       </span>
-                      <span className="flex flex-col">
-                        <span className="text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">{s.title}</span>
-                        <span className={`text-xs leading-4 ${isDone ? "font-semibold text-[color:var(--color-banner-text)]" : grayText}`}>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="text-xs leading-4 font-bold text-[color:var(--color-text-primary)] sm:text-sm sm:leading-5">{s.title}</span>
+                        <span className={`hidden text-xs leading-4 sm:block ${isDone ? "font-semibold text-[color:var(--color-banner-text)]" : grayText}`}>
                           {isDone ? "Done" : s.note}
                         </span>
                       </span>
@@ -251,8 +253,8 @@ export function CreateProjectWizard() {
           <CostCard enumerators={draft.enumerators} pay={pay} />
         </aside>
 
-        <main className={`${card} p-10`}>
-          <div className="flex items-start justify-between gap-6">
+        <main className={`${card} min-w-0 p-4 sm:p-6 lg:p-10`}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
             <div>
               <p className="text-xs leading-4 font-semibold text-[color:var(--color-control-trust)]">
                 Step {step + 1} of {STEPS.length}
@@ -261,7 +263,7 @@ export function CreateProjectWizard() {
                 {STEPS[step].title}
               </div>
             </div>
-            <div className="mt-2 h-1.5 w-[200px] rounded-full bg-[color:var(--color-tab-track)]">
+            <div className="mt-1 h-1.5 w-full rounded-full bg-[color:var(--color-tab-track)] sm:mt-2 sm:w-[200px]">
               <div className="h-full rounded-full bg-[color:var(--color-control-trust)]" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
             </div>
           </div>
@@ -315,7 +317,7 @@ export function CreateProjectWizard() {
           ) : step === 1 ? (
             <div className="mt-8 flex flex-col gap-8">
               <Section title="Where" note="Enumerators near these areas are shown your project first.">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <SelectBox
                     label="State"
                     value={draft.state}
@@ -342,7 +344,7 @@ export function CreateProjectWizard() {
                 />
               </Section>
               <Section title="People" note="How many responses you need and how many enumerators should collect them.">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="flex flex-col gap-2">
                     <span className={labelCls}>Respondents</span>
                     <span className={`${boxBase}flex h-11 items-center px-3 ${err("respondents") ? boxBad : boxOk}`}>
@@ -405,24 +407,28 @@ export function CreateProjectWizard() {
               {notice}
             </div>
           ) : null}
-          <div className="mt-10 flex items-center justify-between border-t border-[color:var(--color-border)] pt-6">
+          <div className="mt-8 flex flex-col gap-3 border-t border-[color:var(--color-border)] pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
             {step === 0 ? (
-              <Link href="/researcher/dashboard" className={outline}>
+              <Link href="/researcher/dashboard" className={`${outline} w-full sm:w-auto`}>
                 Cancel
               </Link>
             ) : (
-              <button type="button" onClick={() => go(step - 1)} className={outline}>
+              <button type="button" onClick={() => go(step - 1)} className={`${outline} w-full sm:w-auto`}>
                 Back
               </button>
             )}
-            <div className="flex items-center gap-6">
-              <button type="button" className="text-sm leading-5 font-bold text-[color:var(--color-text-link)]">
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-6">
+              <button
+                type="button"
+                onClick={() => setNotice("Draft saving will be available when the backend is connected.")}
+                className="text-left text-sm leading-5 font-bold text-[color:var(--color-text-link)] sm:text-center"
+              >
                 Save draft
               </button>
               <button
                 type="button"
                 onClick={next}
-                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-5 text-base leading-5 font-bold text-[color:var(--color-text-on-action)]"
+                className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-sm leading-5 font-bold text-[color:var(--color-text-on-action)] sm:w-auto sm:px-5 sm:text-base"
               >
                 {STEPS[step].action}
               </button>

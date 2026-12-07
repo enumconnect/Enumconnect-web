@@ -1,9 +1,17 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { getFirstName } from "@/features/dashboard/lib/name";
-import type { CreateProjectAccess, ProfileProgress } from "../lib/profile";
 import { routes } from "../lib/routes";
 import type { Researcher } from "@/features/dashboard/type";
+import { createProjectAccess, profileProgress } from "../lib/profile";
+import {
+  profileDraftUpdatedEvent,
+  readProfileDraft,
+  type ResearcherProfileDraft,
+} from "../lib/profileDraft";
 import { BeforeYouStart, QuestionsCard } from "./SideCards";
 import { CreateProjectButton } from "./CreateProjectButton";
 import { HowProjectRuns } from "./HowProjectRuns";
@@ -13,11 +21,56 @@ import { VerifiedCard } from "./VerifiedCard";
 
 type Props = {
   researcher: Researcher;
-  progress: ProfileProgress;
-  access: CreateProjectAccess;
 };
 
-export function WelcomeView({ researcher, progress, access }: Props) {
+export function WelcomeView({ researcher: initialResearcher }: Props) {
+  const [researcher, setResearcher] = useState(initialResearcher);
+  const [draftError, setDraftError] = useState("");
+
+  useEffect(() => {
+    let ignore = false;
+
+    function applyDraft(draft: ResearcherProfileDraft) {
+      if (ignore) return;
+      setResearcher((current) => ({
+        ...current,
+        fullName: draft.fullName,
+        email: draft.email,
+        phone: draft.phone,
+        institution: draft.institution,
+        researchAreas: draft.researchAreas,
+        fieldworkLocations: draft.fieldworkLocations,
+        profile: draft.profile,
+      }));
+    }
+
+    queueMicrotask(() => {
+      if (ignore) return;
+      try {
+        const saved = readProfileDraft(initialResearcher.id);
+        if (saved) applyDraft(saved);
+      } catch (error) {
+        setDraftError(
+          error instanceof Error
+            ? error.message
+            : "Could not load the profile preview.",
+        );
+      }
+    });
+
+    const handleUpdate = (event: Event) => {
+      const draft = (event as CustomEvent<ResearcherProfileDraft>).detail;
+      if (draft) applyDraft(draft);
+    };
+    window.addEventListener(profileDraftUpdatedEvent, handleUpdate);
+    return () => {
+      ignore = true;
+      window.removeEventListener(profileDraftUpdatedEvent, handleUpdate);
+    };
+  }, [initialResearcher]);
+
+  const progress = profileProgress(researcher.profile);
+  const access = createProjectAccess(researcher);
   const firstName = getFirstName(researcher.fullName);
   const verified = researcher.emailVerified && progress.complete;
 
@@ -37,8 +90,14 @@ export function WelcomeView({ researcher, progress, access }: Props) {
         <VerifiedBadges
           verifiedResearcher={verified}
           emailVerified={researcher.emailVerified}
+          phoneVerified={researcher.phoneVerified}
         />
       </div>
+      {draftError && (
+        <p role="alert" className="mb-0 mt-4 rounded-lg bg-[#FDECEC] px-4 py-3 text-[13px] font-semibold text-[#B42318]">
+          {draftError}
+        </p>
+      )}
 
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {/* left column */}
@@ -59,6 +118,8 @@ export function WelcomeView({ researcher, progress, access }: Props) {
                 <CreateProjectButton
                   access={access}
                   progress={progress}
+                  emailVerified={researcher.emailVerified}
+                  phoneVerified={researcher.phoneVerified}
                   className="px-7 py-4 text-[17px]"
                 />
                 <Link
@@ -71,7 +132,7 @@ export function WelcomeView({ researcher, progress, access }: Props) {
             </div>
             <div className="relative min-h-[240px]">
               <Image
-                src="/images/dashboard-hero.jpg"
+                src="/images/field-researcher.svg"
                 alt="A field researcher speaking with a community member"
                 fill
                 sizes="(max-width: 768px) 100vw, 400px"
@@ -107,6 +168,7 @@ export function WelcomeView({ researcher, progress, access }: Props) {
             <VerifiedCard />
           ) : (
             <ProfileChecklistCard
+              researcher={researcher}
               profile={researcher.profile}
               progress={progress}
             />

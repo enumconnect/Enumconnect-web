@@ -9,6 +9,8 @@ import { routes } from "../lib/routes";
 type Props = {
   access: CreateProjectAccess;
   progress: ProfileProgress;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
   className?: string;
   children?: React.ReactNode;
 };

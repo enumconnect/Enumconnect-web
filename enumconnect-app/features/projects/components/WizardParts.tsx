@@ -177,7 +177,7 @@ export function Section({ title, note, children }: { title: string; note: string
 
 export function CostCard({ enumerators, pay }: { enumerators: number; pay: number }) {
   const cost = pay > 0 ? projectCost(enumerators, pay) : null;
-  const row = "flex justify-between text-xs leading-4 text-[color:var(--color-text-body)]";
+  const row = "flex flex-wrap justify-between gap-x-3 gap-y-1 text-xs leading-4 text-[color:var(--color-text-body)]";
   return (
     <div className={`${card} p-5`}>
       <div className="text-xs leading-4 font-bold text-[color:var(--color-text-primary)]">Cost estimate</div>

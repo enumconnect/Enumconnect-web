@@ -1,7 +1,8 @@
 import type { DashboardSummary } from "@/features/dashboard/type";
 
 export async function getDashboardSummary(): Promise<DashboardSummary> {
-  // TODO: replace with real queries
+  // API integration: replace this preview summary with the authenticated
+  // dashboard-summary endpoint response once it is available.
   return {
     responsesCollected: 168,
     responsesTarget: 350,

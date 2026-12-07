@@ -30,17 +30,17 @@ export function ProjectRow({ project }: { project: Project }) {
     <li className="flex flex-col gap-4 border-t border-[#E4E8F0] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="m-0 text-[17px] font-bold text-[#1a1a1a]">{title}</h3>
+          <h3 className="m-0 text-[14px] font-bold text-[#1a1a1a]">{title}</h3>
           <span
-            className={`rounded-full px-3 py-1 text-[13px] font-bold ${b.cls}`}
+            className={`rounded-full px-3 py-1 text-[12px] font-bold ${b.cls}`}
           >
             {b.label}
           </span>
         </div>
-        <p className="m-0 mt-1.5 text-[14px] text-[#575757]">{meta}</p>
+        <p className="m-0 mt-1.5 text-[12px] text-[#575757]">{meta}</p>
 
         {progress ? (
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14px] text-[#424242]">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-[#424242]">
             <MeterBar
               value={(progress.done / progress.total) * 100}
               label={`${title} progress`}
@@ -51,14 +51,14 @@ export function ProjectRow({ project }: { project: Project }) {
           </div>
         ) : (
           detail && (
-            <p className="m-0 mt-1.5 text-[14px] text-[#424242]">{detail}</p>
+            <p className="m-0 mt-1.5 text-[12px] text-[#424242]">{detail}</p>
           )
         )}
       </div>
 
       <Link
         href={`/researcher/projects/${project.id}`}
-        className={`inline-flex shrink-0 items-center justify-center rounded-lg px-5 py-2.5 text-[15px] font-bold transition-colors sm:min-w-[120px] ${
+        className={`inline-flex shrink-0 items-center justify-center rounded-lg px-4 py-2.5 text-[13px] font-bold transition-colors sm:min-w-[110px] ${
           a.primary
             ? "bg-[#000080] text-white hover:bg-[#17179b]"
             : "border-2 border-[#000080] bg-white text-[#000080] hover:bg-[#F1F1FF]"

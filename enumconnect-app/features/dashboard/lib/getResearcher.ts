@@ -36,6 +36,14 @@ export async function getResearcher(): Promise<Researcher> {
   return {
     id: profile.id,
     fullName: profile.full_name || nameFromEmail(user.email ?? "") || "Researcher",
+    email: user.email ?? "",
+    phone: user.phone ?? "",
+    phoneVerified: Boolean(user.phone_confirmed_at),
+    // API integration: populate institution, research areas, fieldwork
+    // locations, and optional profile fields from the researcher-profile endpoint.
+    institution: "",
+    researchAreas: [],
+    fieldworkLocations: [],
     status: profile.account_status === "suspended" ? "suspended" : "active",
     emailVerified: Boolean(user.email_confirmed_at),
     hasNotifications: false,
