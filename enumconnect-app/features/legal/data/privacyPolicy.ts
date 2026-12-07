@@ -534,7 +534,11 @@ export const privacyPolicy = {
       ],
       contactDetails: [
         { label: "Organisation", value: "EnumConnect" },
-        { label: "Privacy Email", value: "" },
+        {
+          label: "Privacy Email",
+          value: "enumconnect@gmail.com",
+          href: "mailto:enumconnect@gmail.com",
+        },
         {
           label: "Website",
           value: "enumconnect.com",

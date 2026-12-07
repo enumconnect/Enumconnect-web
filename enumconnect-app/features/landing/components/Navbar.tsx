@@ -63,7 +63,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center justify-end gap-8 max-[850px]:gap-2">
-          <div className="flex items-center gap-8 max-[850px]:gap-2">
+          <div className="hidden items-center gap-8 min-[851px]:flex">
             <Link
               className="whitespace-nowrap text-[15px] font-bold text-[#000080] no-underline transition-colors max-[480px]:text-[13px]"
               href="/login"

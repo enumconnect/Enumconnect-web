@@ -5,5 +5,5 @@ export const routes = {
   payments: "/researcher/payments",
   howItWorks: "/#how-it-works",
   researcherGuide: "/guide/researchers",
-  contact: "mailto:enumhubafrica@gmail.com",
+  contact: "mailto:enumconnect@gmail.com",
 } as const;
