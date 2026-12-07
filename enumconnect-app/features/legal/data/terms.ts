@@ -357,8 +357,8 @@ const researcherSections: TermsSection[] = [
       { label: "Organisation", value: "EnumConnect" },
       {
         label: "Email",
-        value: "enumhubafrica@gmail.com",
-        href: "mailto:enumhubafrica@gmail.com",
+        value: "enumconnect@gmail.com",
+        href: "mailto:enumconnect@gmail.com",
       },
       {
         label: "Website",

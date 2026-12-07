@@ -72,14 +72,17 @@ export function Footer() {
               Contact Us
             </h3>
             <Link
-              href="mailto:enumhubafrica@gmail.com"
+              href="mailto:enumconnect@gmail.com"
               className="text-[#B6B6EC] text-[14px] leading-[1.4] no-underline hover:text-white max-[640px]:text-[16px]"
             >
-              Official Email: enumhubafrica@gmail.com
+              Official Email: enumconnect@gmail.com
             </Link>
-            <p className="m-0 text-[#B6B6EC] text-[14px] leading-[1.4] max-[640px]:text-[16px]">
-              Official Phone Number:
-            </p>
+            <Link
+              href="tel:09061618813"
+              className="text-[#B6B6EC] text-[14px] leading-[1.4] no-underline hover:text-white max-[640px]:text-[16px]"
+            >
+              Official Phone Number: 09061618813
+            </Link>
             <p className="m-0 text-[#B6B6EC] text-[14px] leading-[1.4] max-[640px]:text-[16px]">
               Company Address:
             </p>

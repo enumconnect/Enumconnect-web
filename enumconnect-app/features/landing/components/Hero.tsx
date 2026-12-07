@@ -2,16 +2,33 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { nigerianStates, fieldworkTypes, Tab } from "../data/hero";
 
+const mobileQuery = "(max-width: 640px)";
+
+function subscribeToMobileQuery(onChange: () => void) {
+  const mediaQuery = window.matchMedia(mobileQuery);
+  mediaQuery.addEventListener("change", onChange);
+  return () => mediaQuery.removeEventListener("change", onChange);
+}
+
+function getMobileQuerySnapshot() {
+  return window.matchMedia(mobileQuery).matches;
+}
+
+function getServerMobileQuerySnapshot() {
+  return false;
+}
+
 export const Hero = () => {
-  const [activeTab, setActiveTab] = useState<Tab>(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(max-width: 640px)").matches
-      ? "fieldwork"
-      : "hiring",
+  const isMobile = useSyncExternalStore(
+    subscribeToMobileQuery,
+    getMobileQuerySnapshot,
+    getServerMobileQuerySnapshot,
   );
+  const [selectedTab, setSelectedTab] = useState<Tab | null>(null);
+  const activeTab = selectedTab ?? (isMobile ? "fieldwork" : "hiring");
 
   return (
     <section className="overflow-hidden bg-[#e5f3ff] pt-20 max-[850px]:pt-[72px]">
@@ -42,7 +59,7 @@ export const Hero = () => {
           >
             <button
               type="button"
-              onClick={() => setActiveTab("hiring")}
+              onClick={() => setSelectedTab("hiring")}
               className={`relative min-h-11 pb-2.5 text-base no-underline bg-transparent border-0 cursor-pointer transition-colors max-[480px]:text-sm
                 ${
                   activeTab === "hiring"
@@ -54,7 +71,7 @@ export const Hero = () => {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("fieldwork")}
+              onClick={() => setSelectedTab("fieldwork")}
               className={`relative min-h-11 pb-[10px] text-base no-underline bg-transparent border-0 cursor-pointer transition-colors max-[480px]:text-sm
                 ${
                   activeTab === "fieldwork"
