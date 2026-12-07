@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { DashboardShell, getResearcher } from "@/features/dashboard";
 
 export default function DashboardLayout({
@@ -23,6 +24,7 @@ export default function DashboardLayout({
 }
 
 async function DashboardContent({ children }: { children: React.ReactNode }) {
+  await connection();
   const researcher = await getResearcher();
 
   return (

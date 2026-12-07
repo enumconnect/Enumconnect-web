@@ -59,7 +59,7 @@ export function Footer() {
                 <Link
                   key={label}
                   href={href}
-                  className="text-[#B6B6EC] text-[14px] font-[400px] leading-[1.4] no-underline hover:text-white hover:underline"
+                  className="text-[#B6B6EC] text-[14px] font-[400px] leading-[1.4] no-underline hover:text-white"
                 >
                   {label}
                 </Link>
@@ -73,7 +73,7 @@ export function Footer() {
             </h3>
             <Link
               href="mailto:enumhubafrica@gmail.com"
-              className="text-[#B6B6EC] text-[14px] leading-[1.4] no-underline hover:text-white hover:underline max-[640px]:text-[16px]"
+              className="text-[#B6B6EC] text-[14px] leading-[1.4] no-underline hover:text-white max-[640px]:text-[16px]"
             >
               Official Email: enumhubafrica@gmail.com
             </Link>
