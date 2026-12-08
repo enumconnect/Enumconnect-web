@@ -84,7 +84,7 @@ export function TermsOfService({
       </section>
 
       <section className="mx-auto grid w-[min(calc(100%-80px),1312px)] grid-cols-[250px_minmax(0,1fr)] gap-11 py-10 max-[800px]:grid-cols-1 max-[800px]:gap-7 max-[640px]:w-[min(calc(100%-44px),480px)] max-[640px]:py-7">
-        <aside className="sticky top-24 max-h-[calc(100vh-7rem)] self-start overflow-y-auto max-[800px]:hidden">
+        <aside className="sticky top-24 self-start max-[800px]:hidden">
           <h2 className="mb-3 text-xs font-extrabold uppercase tracking-[0.12em] text-[#424242]">
             On this page
           </h2>
@@ -177,7 +177,7 @@ export function TermsOfService({
                         {href ? (
                           <a
                             href={href}
-                            className="text-[#000080] underline"
+                            className="text-[#000080] no-underline"
                           >
                             {value}
                           </a>

@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { Check } from "lucide-react";
-import { routes } from "../lib/routes";
 
 const items = [
   "Email verified",
@@ -43,12 +41,6 @@ export function VerifiedCard() {
           </li>
         ))}
       </ul>
-      <Link
-        href={routes.profile}
-        className="mt-6 inline-block text-[16px] font-bold text-[#000080] hover:underline"
-      >
-        View my profile
-      </Link>
     </section>
   );
 }

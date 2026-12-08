@@ -1,7 +1,7 @@
 import type { Project } from "../types";
 
 export async function getProjects(): Promise<Project[]> {
-  // API integration: replace these preview rows with the authenticated
+  // API integration: replace these stub rows with the authenticated
   // researcher-projects endpoint response once it is available.
   return [
     {

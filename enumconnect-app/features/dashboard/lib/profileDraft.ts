@@ -75,8 +75,9 @@ export function saveProfileDraft(
   userId: string,
   draft: ResearcherProfileDraft,
 ) {
-  // API integration: replace this tab-local preview with the authenticated
-  // profile update endpoint and profile-photo upload when those endpoints exist.
+  // Backend TODO: replace this tab-local draft and readProfileDraft with the
+  // authenticated profile API; load saved fields in getResearcher and upload
+  // photos to storage instead of keeping a data URL here.
   window.sessionStorage.setItem(storageKey(userId), JSON.stringify(draft));
   window.dispatchEvent(new CustomEvent(profileDraftUpdatedEvent, { detail: draft }));
 }
