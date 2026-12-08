@@ -57,7 +57,11 @@ export function ProjectRow({ project }: { project: Project }) {
       </div>
 
       <Link
-        href={`/researcher/projects/${project.id}`}
+        href={
+          status === "active" || status === "completed"
+            ? `/researcher/projects/${project.id}/review`
+            : `/researcher/projects/${project.id}`
+        }
         className={`inline-flex shrink-0 items-center justify-center rounded-lg px-4 py-2.5 text-[13px] font-bold transition-colors sm:min-w-[110px] ${
           a.primary
             ? "bg-[#000080] text-white hover:bg-[#17179b]"
