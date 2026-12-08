@@ -6,4 +6,5 @@ export const routes = {
   howItWorks: "/#how-it-works",
   researcherGuide: "/guide/researchers",
   contact: "mailto:enumhubafrica@gmail.com",
+  projectReview: (id: string) => `/researcher/projects/${id}/review`,
 } as const;
