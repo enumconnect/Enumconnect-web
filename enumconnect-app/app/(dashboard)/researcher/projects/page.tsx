@@ -1,10 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
-  CreateProjectButton,
-  createProjectAccess,
   getResearcher,
-  profileProgress,
+  ProfileAwareCreateProjectButton,
 } from "@/features/dashboard";
 import {
   EmptyProjects,
@@ -43,9 +41,6 @@ async function ProjectsContent({
     process.env.NODE_ENV === "development" && preview === "empty"
       ? []
       : await getProjects();
-  const progress = profileProgress(researcher.profile);
-  const access = createProjectAccess(researcher);
-
   return (
     <div className="-mt-7 mx-auto max-w-[1024px]">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -58,11 +53,12 @@ async function ProjectsContent({
             and payments.
           </p>
         </div>
-        <CreateProjectButton
-          access={access}
-          progress={progress}
+        <ProfileAwareCreateProjectButton
+          researcher={researcher}
           className="px-5 py-3 text-[14px]"
-        />
+        >
+          Create a project
+        </ProfileAwareCreateProjectButton>
       </div>
 
       <div className="mt-6">
@@ -73,11 +69,12 @@ async function ProjectsContent({
           empty={
             <EmptyProjects
               action={
-                <CreateProjectButton
-                  access={access}
-                  progress={progress}
+                <ProfileAwareCreateProjectButton
+                  researcher={researcher}
                   className="px-7 py-3.5 text-[16px]"
-                />
+                >
+                  Create a project
+                </ProfileAwareCreateProjectButton>
               }
             />
           }

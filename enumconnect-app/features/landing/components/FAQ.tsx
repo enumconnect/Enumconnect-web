@@ -43,7 +43,7 @@ export const FAQ = () => {
             </p>
             <Link
               className="inline-flex min-h-[34px] items-center justify-center rounded-[7px] border border-[#000080] bg-white px-[13px] text-base font-bold text-[#000080] no-underline transition-colors hover:bg-[#000080] hover:text-white"
-              href="mailto:enumhubafrica@gmail.com"
+              href="mailto:enumconnect@gmail.com"
             >
               Contact us
             </Link>
@@ -128,7 +128,7 @@ export const FAQ = () => {
           </p>
           <Link
             className="inline-flex min-h-12 items-center justify-center rounded-[8px] border-2 border-[#000080] px-6 text-[18px] font-bold text-[#000080] no-underline"
-            href="mailto:enumhubafrica@gmail.com"
+            href="mailto:enumconnect@gmail.com"
           >
             Contact us
           </Link>

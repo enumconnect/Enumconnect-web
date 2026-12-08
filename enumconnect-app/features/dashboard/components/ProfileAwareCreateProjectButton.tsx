@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import type { Researcher } from "../type";
 import { createProjectAccess, profileProgress } from "../lib/profile";
 import {
@@ -10,10 +11,14 @@ import {
 } from "../lib/profileDraft";
 import { CreateProjectButton } from "./CreateProjectButton";
 
-export function DashboardCreateProjectButton({
+export function ProfileAwareCreateProjectButton({
   researcher: initialResearcher,
+  className,
+  children,
 }: {
   researcher: Researcher;
+  className?: string;
+  children?: ReactNode;
 }) {
   const [researcher, setResearcher] = useState(initialResearcher);
   const [draftError, setDraftError] = useState("");
@@ -74,7 +79,13 @@ export function DashboardCreateProjectButton({
           {draftError}
         </p>
       )}
-      <CreateProjectButton access={access} progress={progress} />
+      <CreateProjectButton
+        access={access}
+        progress={progress}
+        className={className}
+      >
+        {children}
+      </CreateProjectButton>
     </>
   );
 }

@@ -104,7 +104,7 @@ export function VerifyScreen({ role, initialEmail = "", next, content }: VerifyS
   return (
     <AuthShell
       {...content}
-      topRight={<>Need help? <a href="mailto:enumhubafrica@gmail.com" className={link}>Contact us</a></>}
+      topRight={<>Need help? <a href="mailto:enumconnect@gmail.com" className={link}>Contact us</a></>}
     >
       <div className="pt-[82px] pb-12 max-[900px]:pt-[120px]">
         <Link href={`/sign-up/${role}`} className={`flex items-center gap-2 text-sm leading-5 ${link}`}>

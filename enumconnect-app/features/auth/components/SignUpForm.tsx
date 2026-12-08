@@ -310,7 +310,10 @@ function TermsCheckbox({
           >
             Terms of service
           </Link>{" "}
-          and <span className={link}>Privacy policy</span>
+          and{" "}
+          <Link href="/privacy" className={link}>
+            Privacy policy
+          </Link>
         </span>
       </div>
       {error ? (

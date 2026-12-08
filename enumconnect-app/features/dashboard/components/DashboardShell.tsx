@@ -184,7 +184,7 @@ export function DashboardShell({
                   </Link>
                   <Link
                     role="menuitem"
-                    href="/researcher/profile/edit"
+                    href="/researcher/settings"
                     onClick={() => setMenuOpen(false)}
                     className="flex items-center gap-3 px-4 py-3 text-[14px] text-[#424242] hover:bg-[#F5F6FA]"
                   >
