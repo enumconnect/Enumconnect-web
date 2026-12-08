@@ -5,7 +5,7 @@ export async function getProjects(): Promise<Project[]> {
   // researcher-projects endpoint response once it is available.
   return [
     {
-      id: "p1",
+      id: "household-water-use-survey",
       title: "Household water use survey",
       status: "active",
       meta: "Kano · Nassarawa and Tarauni LGAs · 24 to 28 Nov",
