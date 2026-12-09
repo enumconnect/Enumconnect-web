@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { PROJECT, type Enumerator } from "@/features/projects/data/enumerators";
 import { Icon, grayText } from "@/features/projects/components/WizardParts";
 
@@ -24,13 +24,16 @@ function fits(e: Enumerator) {
     { ok: !e.busy, text: e.busy ? `Busy ${PROJECT.dates}` : `Free ${PROJECT.dates}` },
     ...(e.similarDone > 0
       ? [{ ok: true, text: `Has done ${PROJECT.type.toLowerCase()}s (${e.similarDone} projects)` }]
-      : []),
+      : e.isNew
+        ? [{ ok: true, text: `Finished ${PROJECT.type.toLowerCase()} training` }]
+        : []),
   ];
 }
 
 const heading = "text-xs leading-4 font-bold text-[color:var(--color-text-primary)]";
 const outline =
   "h-9 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]";
+const emptyBox = "rounded-[var(--radius-md)] bg-[color:var(--color-bg-selected)] p-3 text-xs leading-4";
 
 function Tick({ ok }: { ok: boolean }) {
   return (
@@ -47,17 +50,19 @@ function Tick({ ok }: { ok: boolean }) {
 export function EnumeratorProfile({
   e,
   invited,
-  saved,
+  saved = false,
   onInvite,
   onSave,
   onClose,
+  actions,
 }: {
   e: Enumerator;
   invited?: string;
-  saved: boolean;
-  onInvite: () => void;
-  onSave: () => void;
+  saved?: boolean;
+  onInvite?: () => void;
+  onSave?: () => void;
   onClose: () => void;
+  actions?: ReactNode;
 }) {
   useEffect(() => {
     const esc = (ev: KeyboardEvent) => {
@@ -68,6 +73,20 @@ export function EnumeratorProfile({
   }, [onClose]);
 
   const total = e.stars.reduce((a, b) => a + b, 0);
+  const first = e.name.split(" ")[0];
+  const stats: [string, string][] = e.isNew
+    ? [
+        ["✓ Verified", "All checks"],
+        ["New", "No ratings yet"],
+        [String(e.projects), "Projects done"],
+        [e.quiz !== undefined ? `${e.quiz}/10` : "—", "Training quiz"],
+      ]
+    : [
+        ["✓ Verified", "All checks"],
+        [e.rating !== null ? `★ ${e.rating}` : "No ratings", e.rating !== null ? `${e.ratingCount} ratings` : "yet"],
+        [String(e.projects), "Projects done"],
+        [e.onTime !== null ? `${e.onTime}%` : "—", "On time"],
+      ];
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-black/30" onClick={onClose}>
@@ -96,12 +115,7 @@ export function EnumeratorProfile({
         </div>
 
         <div className="mt-4 grid grid-cols-4 gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-border)] bg-white p-3 text-center">
-          {[
-            ["✓ Verified", "All checks"],
-            [e.rating !== null ? `★ ${e.rating}` : "No ratings", e.rating !== null ? `${e.ratingCount} ratings` : "yet"],
-            [String(e.projects), "Projects done"],
-            [e.onTime !== null ? `${e.onTime}%` : "—", "On time"],
-          ].map(([a, b]) => (
+          {stats.map(([a, b]) => (
             <div key={b}>
               <div className="text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">{a}</div>
               <div className={`text-[11px] leading-4 ${grayText}`}>{b}</div>
@@ -114,9 +128,9 @@ export function EnumeratorProfile({
           <p className={`mt-1 text-xs leading-5 ${grayText}`}>{e.about}</p>
         </section>
 
-        {total > 0 ? (
-          <section className="mt-5">
-            <div className={heading}>Ratings from researchers</div>
+        <section className="mt-5">
+          <div className={heading}>Ratings from researchers</div>
+          {total > 0 ? (
             <ul className="mt-2 flex flex-col gap-1.5">
               {e.stars.map((n, i) => (
                 <li key={i} className="grid grid-cols-[80px_1fr] items-center gap-3 text-[11px] leading-4">
@@ -129,8 +143,15 @@ export function EnumeratorProfile({
                 </li>
               ))}
             </ul>
-          </section>
-        ) : null}
+          ) : (
+            <div className={`mt-2 ${emptyBox}`}>
+              <p className="font-bold text-[color:var(--color-text-primary)]">No ratings yet</p>
+              <p className={`mt-1 ${grayText}`}>
+                Ratings show after {first}&apos;s first approved project. New enumerators pass the same ID checks and training as everyone else.
+              </p>
+            </div>
+          )}
+        </section>
 
         <section className="mt-5">
           <div className={heading}>Fits {PROJECT.title}</div>
@@ -173,21 +194,33 @@ export function EnumeratorProfile({
               ))}
             </ul>
           </section>
+        ) : e.isNew ? (
+          <section className="mt-5">
+            <div className={heading}>Projects on EnumConnect</div>
+            <div className={`mt-2 ${emptyBox}`}>
+              <p className="font-bold text-[color:var(--color-text-primary)]">No projects yet</p>
+              <p className={`mt-1 ${grayText}`}>{first}&apos;s completed projects and ratings will show here.</p>
+            </div>
+          </section>
         ) : null}
 
         <div className="mt-6 flex items-center gap-3">
-          <button type="button" className={outline}>
-            Message
-          </button>
-          <button type="button" onClick={onSave} aria-pressed={saved} className={outline}>
-            {saved ? "★ Saved" : "☆ Save"}
-          </button>
-          {invited ? (
-            <span className="h-9 content-center rounded-md bg-[#e3f2ff] px-3 text-xs leading-9 font-semibold text-[#1d5fbf]">Invited · waiting</span>
-          ) : (
-            <button type="button" onClick={onInvite} className="h-9 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-xs font-bold text-white">
-              Invite to apply
-            </button>
+          {actions ?? (
+            <>
+              <button type="button" className={outline}>
+                Message
+              </button>
+              <button type="button" onClick={onSave} aria-pressed={saved} className={outline}>
+                {saved ? "★ Saved" : "☆ Save"}
+              </button>
+              {invited ? (
+                <span className="h-9 content-center rounded-md bg-[#e3f2ff] px-3 text-xs leading-9 font-semibold text-[#1d5fbf]">Invited · waiting</span>
+              ) : (
+                <button type="button" onClick={onInvite} className="h-9 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-xs font-bold text-white">
+                  Invite to apply
+                </button>
+              )}
+            </>
           )}
         </div>
       </aside>
