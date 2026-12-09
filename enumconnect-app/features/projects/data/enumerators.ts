@@ -17,7 +17,8 @@ export type Enumerator = {
   projects: number;
   onTime: number | null;
   similarDone: number;
-  isNew?: boolean;
+    isNew?: boolean;
+  quiz?: number;
   busy?: boolean;
   invited?: string;
   saved?: boolean;
@@ -86,8 +87,10 @@ export const ENUMERATORS: Enumerator[] = [
   {
     ...base, id: "sani", name: "Sani Abdullahi", initials: "SA", lga: L("Tarauni"),
     languages: ["Hausa", "English"], fieldworkTypes: ["Household survey"],
-    rating: null, ratingCount: 0, projects: 0, onTime: null, similarDone: 0, isNew: true,
-    stars: [0, 0, 0, 0, 0],
+    rating: null, ratingCount: 0, projects: 0, onTime: null, similarDone: 0, isNew: true, quiz: 8,
+        stars: [0, 0, 0, 0, 0],
+    about: "ND in Public Health. Joined EnumConnect in November 2026. Did door-to-door interviews for my final-year project in Tarauni. Uses own Android phone.",
+    verification: ["Identity checked (NIN)", "Qualifications checked (ND, Public Health)", "Training passed on 10 Nov (8 of 10 on the quiz)"],
   },
   {
     ...base, id: "maryam", name: "Maryam Aliyu", initials: "MA", lga: L("Fagge"),
