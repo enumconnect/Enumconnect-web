@@ -5,7 +5,8 @@ import { formatNaira, projectCost } from "@/features/projects/lib/cost";
 
 export type ReviewValue = {
   title: string;
-  topic: string;
+    topic: string;
+  studyType: string;
   objective: string;
   state: string;
   lgas: string[];
@@ -85,6 +86,7 @@ export function ReviewStep({ value, onEdit }: { value: ReviewValue; onEdit: (ste
         rows={[
           ["Title", value.title],
           ["Topic", value.topic],
+          ["Study type", value.studyType],
           ["Objective", value.objective],
         ]}
       />
@@ -93,7 +95,7 @@ export function ReviewStep({ value, onEdit }: { value: ReviewValue; onEdit: (ste
         onEdit={() => onEdit(1)}
         rows={[
           ["Where", where],
-          ["Respondents", num(value.respondents) > 0 ? `${num(value.respondents).toLocaleString("en-NG")} households` : ""],
+          ["Respondents", value.respondents],
           ["Team", pay > 0 ? `${plural(value.enumerators, "enumerator")} · ${formatNaira(pay)} each` : ""],
         ]}
       />

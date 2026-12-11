@@ -10,7 +10,8 @@ export type OtherDocument = { id: string; title: string };
 export type DocumentsValue = {
   documents: Record<string, DocumentFile | undefined>;
   otherDocuments: OtherDocument[];
-  topic: string;
+    studyType: string;
+  respondents: string;
   method: string;
   state: string;
   lgas: string[];
@@ -156,7 +157,8 @@ export function DocumentsStep({
         </div>
         <dl className="mt-3 flex flex-col gap-2">
           {[
-            ["Topic", value.topic || "Not set"],
+            ["Study type", value.studyType || "Not set"],
+            ["Participants", value.respondents || "Not set"],
             ["Methods", METHOD_TEXT[value.method] ?? "Not set"],
             ["Sites", sites],
           ].map(([k, v]) => (
