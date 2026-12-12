@@ -1,5 +1,5 @@
 import type { DocumentFile, OtherDocument } from "@/features/projects/components/DocumentsStep";
-import { DEFAULT_CONSENT, isChoice, newSection, type QuestionSection } from "@/features/projects/components/QuestionnaireStep";
+import { isChoice, newSection, type QuestionSection } from "@/features/projects/components/QuestionnaireStep";
 
 export type Draft = {
   title: string;
@@ -19,7 +19,8 @@ export type Draft = {
   education: string;
   experience: string;
   otherRequirements: string;
-  questionMode: "build" | "upload";
+  fieldInstructions: string;
+  questionMode: "" | "build" | "upload";
   consent: string;
   sections: QuestionSection[];
   questionnaireFile: string;
@@ -40,13 +41,14 @@ export const EMPTY: Draft = {
   pay: "",
   startDate: "",
   endDate: "",
-  method: "phone",
+  method: "Face-to-face interviews",
   languages: [],
   education: "",
   experience: "",
   otherRequirements: "",
-  questionMode: "build",
-  consent: DEFAULT_CONSENT,
+  fieldInstructions: "",
+  questionMode: "",
+  consent: "",
   sections: [newSection(1)],
   questionnaireFile: "",
   documents: {},
@@ -81,8 +83,9 @@ export function validate(step: number, d: Draft): Issue[] {
     if (d.languages.length === 0) add("languages", "Choose at least one language.");
   }
   if (step === 3) {
-    if (d.questionMode === "upload") {
-      if (!d.questionnaireFile) add("file", "Choose a PDF or Word file.");
+    if (d.questionMode === "") add("mode", "Create a questionnaire or upload a file to continue.");
+    else if (d.questionMode === "upload") {
+      if (!d.questionnaireFile) add("file", "Upload a PDF or DOCX file to continue.");
     } else {
       const qs = d.sections.flatMap((x) => x.questions);
       if (qs.length === 0) add("questions", "Add at least one question.");
@@ -91,8 +94,8 @@ export function validate(step: number, d: Draft): Issue[] {
         if (qs.some((q) => isChoice(q.type) && q.options.filter((o) => o.trim()).length < 2))
           add("options", "Choice questions need at least two options.");
       }
-      if (!d.consent.trim()) add("consent", "Add a consent statement.");
     }
+    if (!d.consent.trim()) add("consent", "Enter a participant consent statement.");
   }
   return issues;
 }

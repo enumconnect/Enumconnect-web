@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type MouseEvent } from "react";
 import { BasicsStep } from "@/features/projects/components/BasicsStep";
 import { DocumentsStep } from "@/features/projects/components/DocumentsStep";
 import { LocationStep } from "@/features/projects/components/LocationStep";
@@ -14,8 +15,8 @@ import { EMPTY, payAmount, validate, type Draft } from "@/features/projects/lib/
 const STEPS = [
   { title: "Basics", note: "Tell us about your research.", heading: "Project Basics", intro: "Tell us what your research is about.", action: "Continue" },
   { title: "Location and people", note: "Choose where and who you need.", heading: "Location and People", intro: "Tell us where your research will take place and who you need.", action: "Continue" },
-  { title: "Requirements and dates", note: "Set your criteria and timeline.", heading: "Requirements and dates", intro: "", action: "Next: Questionnaire" },
-  { title: "Questionnaire", note: "Add your research questions.", heading: "Questionnaire", intro: "", action: "Next: Documents" },
+  { title: "Requirements and dates", note: "Set your criteria and timeline.", heading: "Requirements and Dates", intro: "Set enumerator requirements and project dates.", action: "Continue" },
+  { title: "Questionnaire", note: "Add your research questions.", heading: "Research Questionnaire", intro: "Add the questions enumerators will use to collect data.", action: "Continue" },
   { title: "Documents", note: "Upload your research documents.", heading: "Documents", intro: "", action: "Next: Review and publish" },
   { title: "Review and publish", note: "Check your project before publishing.", heading: "Review and publish", intro: "", action: "Publish project" },
 ];
@@ -30,12 +31,45 @@ export function CreateProjectWizard() {
   const [attempted, setAttempted] = useState(false);
   const [notice, setNotice] = useState("");
   const [toast, setToast] = useState(false);
+  const [saved, setSaved] = useState(() => JSON.stringify(EMPTY));
+  const [leaving, setLeaving] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(false), 4000);
     return () => clearTimeout(t);
   }, [toast]);
+
+  const dirty = JSON.stringify(draft) !== saved;
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLeaving(false);
+    };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [leaving]);
+
+  const guard = (e: MouseEvent) => {
+    if (dirty) {
+      e.preventDefault();
+      setLeaving(true);
+    }
+  };
+
+  function saveDraft() {
+    setSaved(JSON.stringify(draft));
+    setToast(true);
+  }
 
   const patch = (p: Partial<Draft>) => setDraft((d) => ({ ...d, ...p }));
   const issues = attempted ? validate(step, draft) : [];
@@ -79,7 +113,7 @@ export function CreateProjectWizard() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-6 pt-8 pb-16">
-      <Link href="/researcher/dashboard" className="text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
+      <Link href="/researcher/dashboard" onClick={guard} className="text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
         ← Back to dashboard
       </Link>
       <div role="heading" aria-level={1} className="mt-2 text-[32px] leading-10 font-extrabold text-[color:var(--color-text-link)]">
@@ -197,7 +231,7 @@ export function CreateProjectWizard() {
 
           <div className="mt-10 flex items-center justify-between border-t border-[color:var(--color-border)] pt-6">
             {step === 0 ? (
-              <Link href="/researcher/dashboard" className={outlineBtn}>
+              <Link href="/researcher/dashboard" onClick={guard} className={outlineBtn}>
                 Back
               </Link>
             ) : (
@@ -206,7 +240,7 @@ export function CreateProjectWizard() {
               </button>
             )}
             <div className="flex items-center gap-6">
-              <button type="button" onClick={() => setToast(true)} className="text-sm font-bold text-[color:var(--color-text-link)]">
+              <button type="button" onClick={saveDraft} className="text-sm font-bold text-[color:var(--color-text-link)]">
                 Save draft
               </button>
               <button
@@ -221,12 +255,49 @@ export function CreateProjectWizard() {
         </main>
       </div>
 
+      {leaving ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40" onClick={() => setLeaving(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="unsaved-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-[360px] rounded-xl bg-white p-6 shadow-xl"
+          >
+            <div id="unsaved-title" className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
+              You have unsaved changes.
+            </div>
+            <p className="mt-1 text-xs leading-4 text-[color:var(--color-text-secondary)]">Save your draft before leaving.</p>
+            <div className="mt-5 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => router.push("/researcher/dashboard")}
+                className="h-9 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]"
+              >
+                Leave without saving
+              </button>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => {
+                  saveDraft();
+                  setLeaving(false);
+                }}
+                className="h-9 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-xs font-bold text-white"
+              >
+                Save draft
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {toast ? (
         <div
           role="status"
           className="fixed bottom-6 left-6 z-50 max-w-sm rounded-[var(--radius-md)] border border-[color:var(--color-border)] border-l-4 border-l-[color:var(--color-control-trust)] bg-white px-4 py-3 text-xs leading-4 text-[color:var(--color-text-body)] shadow-lg"
         >
-          Your project has been saved as a draft. You can continue editing anytime.
+          Your project has been saved as a draft. You can continue editing it whenever you're ready.
         </div>
       ) : null}
     </div>

@@ -104,7 +104,7 @@ export function ReviewStep({ value, onEdit }: { value: ReviewValue; onEdit: (ste
         onEdit={() => onEdit(2)}
         rows={[
           ["Dates", formatRange(value.startDate, value.endDate)],
-          ["Method", METHOD_NAMES[value.method] ?? ""],
+          ["Method", value.method],
           ["Who can apply", who],
         ]}
       />

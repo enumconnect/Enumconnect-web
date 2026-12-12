@@ -1,7 +1,7 @@
 "use client";
 
-import { TextField } from "@/components/ui/TextField";
-import { Msg, Section, SelectBox, TextArea, grayText, labelCls } from "@/features/projects/components/WizardParts";
+import { useId, type ReactNode } from "react";
+import { InputField, Note, SelectField, boxCls } from "@/features/projects/components/FieldBits";
 
 export type RequirementsValue = {
   startDate: string;
@@ -11,22 +11,62 @@ export type RequirementsValue = {
   education: string;
   experience: string;
   otherRequirements: string;
+  fieldInstructions: string;
 };
 
 const METHODS = [
-  { value: "phone", title: "Phone or tablet", note: "Enumerators use the EnumConnect app" },
-  { value: "paper", title: "Paper", note: "You collect the forms after fieldwork" },
-  { value: "interviews", title: "Interviews or focus groups", note: "Recorded sessions with notes" },
+  { value: "Face-to-face interviews", note: "Conduct in-person interviews directly with respondents." },
+  { value: "Phone interviews", note: "Collect responses via phone calls." },
+  { value: "Online surveys", note: "Gather responses through web questionnaires." },
+  { value: "Focus groups", note: "Lead guided group discussions for shared insights." },
 ];
 const LANGUAGES = ["Hausa", "English", "Pidgin", "Yoruba", "Igbo", "Other"];
 const EDUCATION = ["SSCE", "OND or NCE", "HND or Bachelor's degree", "Master's degree or higher"];
 const EXPERIENCE = ["At least 1 past survey", "At least 3 past surveys", "At least 5 past surveys"];
 
-function fieldworkDays(start: string, end: string) {
-  const a = Date.parse(start);
-  const b = Date.parse(end);
-  if (Number.isNaN(a) || Number.isNaN(b) || b < a) return 0;
-  return Math.round((b - a) / 86400000) + 1;
+function Group({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <div>
+        <div className="text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">{title}</div>
+        {note ? <p className="text-xs leading-4 text-[color:var(--color-text-secondary)]">{note}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function OptionalArea({
+  label,
+  hint,
+  value,
+  onChange,
+  maxLength,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  onChange: (v: string) => void;
+  maxLength: number;
+}) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-xs leading-4 font-bold text-[color:var(--color-text-primary)]">
+        {label}
+        <span className="font-normal text-[color:var(--color-text-secondary)]"> (Optional)</span>
+      </label>
+      <textarea
+        id={id}
+        rows={3}
+        maxLength={maxLength}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${boxCls(false)} resize-y py-3`}
+      />
+      <Note hint={hint} />
+    </div>
+  );
 }
 
 export function RequirementsStep({
@@ -38,7 +78,6 @@ export function RequirementsStep({
   onChange: (patch: Partial<RequirementsValue>) => void;
   err: (field: string) => string | undefined;
 }) {
-  const days = fieldworkDays(value.startDate, value.endDate);
   const toggle = (lang: string) =>
     onChange({
       languages: value.languages.includes(lang)
@@ -47,36 +86,31 @@ export function RequirementsStep({
     });
 
   return (
-    <div className="mt-8 flex flex-col gap-8">
-      <Section title="Dates" note="">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField
-            label="Start date"
+    <div className="mt-6 flex flex-col gap-8">
+      <Group title="Project Date">
+        <div className="grid grid-cols-2 gap-4">
+          <InputField
+            label="Start Date"
             type="date"
-            name="startDate"
             value={value.startDate}
             onChange={(e) => onChange({ startDate: e.target.value })}
+            hint="When should fieldwork begin?"
             error={err("startDate")}
           />
-          <TextField
-            label="End date"
+          <InputField
+            label="End Date"
             type="date"
-            name="endDate"
             min={value.startDate || undefined}
             value={value.endDate}
             onChange={(e) => onChange({ endDate: e.target.value })}
+            hint="When should fieldwork end?"
             error={err("endDate")}
           />
         </div>
-        {days > 0 ? (
-          <p className="text-xs leading-4 font-semibold text-[color:var(--color-control-trust)]">
-            {days} day{days === 1 ? "" : "s"} of fieldwork
-          </p>
-        ) : null}
-      </Section>
+      </Group>
 
-      <Section title="Collection method" note="">
-        <div role="radiogroup" aria-label="Collection method" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <Group title="Collection Method">
+        <div role="radiogroup" aria-label="Collection Method" className="grid grid-cols-4 gap-3">
           {METHODS.map((m) => {
             const on = value.method === m.value;
             return (
@@ -94,21 +128,22 @@ export function RequirementsStep({
                   value={m.value}
                   checked={on}
                   onChange={() => onChange({ method: m.value })}
-                  className="mt-0.5 size-4 accent-[color:var(--color-primary)]"
+                  className="mt-0.5 size-4 shrink-0 accent-[color:var(--color-primary)]"
                 />
                 <span className="flex flex-col">
-                  <span className="text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">{m.title}</span>
-                  <span className={`text-xs leading-4 ${grayText}`}>{m.note}</span>
+                  <span className="text-xs leading-4 font-bold text-[color:var(--color-text-primary)]">{m.value}</span>
+                  <span className="text-[11px] leading-4 text-[color:var(--color-text-secondary)]">{m.note}</span>
                 </span>
               </label>
             );
           })}
         </div>
-      </Section>
+        <Note hint="Choose the method your research will use." />
+      </Group>
 
-      <Section title="Who can apply" note="Only verified enumerators who meet these see the Apply button.">
+      <Group title="Who Can Apply" note="Set the skills and qualifications enumerators need.">
         <div className="flex flex-col gap-2">
-          <span className={labelCls}>Languages</span>
+          <span className="text-xs leading-4 font-bold text-[color:var(--color-text-primary)]">Languages</span>
           <div className="flex flex-wrap gap-2">
             {LANGUAGES.map((lang) => {
               const on = value.languages.includes(lang);
@@ -129,32 +164,41 @@ export function RequirementsStep({
               );
             })}
           </div>
-          <Msg error={err("languages")} />
+          <Note error={err("languages")} hint="Choose the languages enumerators should speak or understand." />
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <SelectBox
-            label="Minimum education"
+        <div className="grid grid-cols-2 gap-4">
+          <SelectField
+            label="Minimum Education"
             value={value.education}
             onChange={(v) => onChange({ education: v })}
             options={EDUCATION}
             placeholder="No minimum"
+            hint="Choose the minimum education level enumerators need."
           />
-          <SelectBox
-            label="Experience"
+          <SelectField
+            label="Experience Level"
             value={value.experience}
             onChange={(v) => onChange({ experience: v })}
             options={EXPERIENCE}
             placeholder="No experience needed"
+            hint="Choose the fieldwork experience enumerators need."
           />
         </div>
-        <TextArea
-          label="Other requirements (optional)"
+        <OptionalArea
+          label="Other Requirements"
+          hint="Add any extra skills, tools, or qualifications."
           value={value.otherRequirements}
-          onChange={(e) => onChange({ otherRequirements: e.target.value })}
+          onChange={(v) => onChange({ otherRequirements: v })}
           maxLength={300}
-          hint={`${value.otherRequirements.length} / 300`}
         />
-      </Section>
+        <OptionalArea
+          label="Field Instructions"
+          hint="Tell your team anything they need to know in the field. Enumerators see this on their assignment."
+          value={value.fieldInstructions}
+          onChange={(v) => onChange({ fieldInstructions: v })}
+          maxLength={600}
+        />
+      </Group>
     </div>
   );
 }

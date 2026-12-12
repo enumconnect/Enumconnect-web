@@ -15,7 +15,7 @@ export type DocumentsValue = {
   method: string;
   state: string;
   lgas: string[];
-  questionMode: "build" | "upload";
+  questionMode: "" | "build" | "upload";
   questionnaireFile: string;
   sections: QuestionSection[];
 };
@@ -159,7 +159,7 @@ export function DocumentsStep({
           {[
             ["Study type", value.studyType || "Not set"],
             ["Participants", value.respondents || "Not set"],
-            ["Methods", METHOD_TEXT[value.method] ?? "Not set"],
+            ["Methods", value.method || "Not set"],
             ["Sites", sites],
           ].map(([k, v]) => (
             <div key={k} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 text-xs leading-4 sm:grid-cols-[90px_minmax(0,1fr)] sm:gap-4">
