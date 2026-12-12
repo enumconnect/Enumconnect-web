@@ -11,14 +11,15 @@ import { RequirementsStep } from "@/features/projects/components/RequirementsSte
 import { ReviewStep } from "@/features/projects/components/ReviewStep";
 import { formatNaira, projectCost } from "@/features/projects/lib/cost";
 import { EMPTY, payAmount, validate, type Draft } from "@/features/projects/lib/draft";
+import { PUBLISHED_KEY, summaryFrom } from "@/features/projects/lib/published";
 
 const STEPS = [
   { title: "Basics", note: "Tell us about your research.", heading: "Project Basics", intro: "Tell us what your research is about.", action: "Continue" },
   { title: "Location and people", note: "Choose where and who you need.", heading: "Location and People", intro: "Tell us where your research will take place and who you need.", action: "Continue" },
   { title: "Requirements and dates", note: "Set your criteria and timeline.", heading: "Requirements and Dates", intro: "Set enumerator requirements and project dates.", action: "Continue" },
   { title: "Questionnaire", note: "Add your research questions.", heading: "Research Questionnaire", intro: "Add the questions enumerators will use to collect data.", action: "Continue" },
-  { title: "Documents", note: "Upload your research documents.", heading: "Documents", intro: "", action: "Next: Review and publish" },
-  { title: "Review and publish", note: "Check your project before publishing.", heading: "Review and publish", intro: "", action: "Publish project" },
+  { title: "Documents", note: "Upload your research documents.", heading: "Research Documents", intro: "Upload the documents required for your project.", action: "Continue" },
+  { title: "Review and publish", note: "Check your project before publishing.", heading: "Review Project", intro: "Check your project details before publishing.", action: "Publish project" },
 ];
 
 const outlineBtn =
@@ -33,6 +34,7 @@ export function CreateProjectWizard() {
   const [toast, setToast] = useState(false);
   const [saved, setSaved] = useState(() => JSON.stringify(EMPTY));
   const [leaving, setLeaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export function CreateProjectWizard() {
       }
     }
     setDone((d) => (d.includes(step) ? d : [...d, step]));
-    setNotice("All checks passed. Publishing will work once the backend is connected.");
+    setConfirming(true);
   }
 
   function next() {
@@ -105,6 +107,11 @@ export function CreateProjectWizard() {
     }
     setDone((d) => (d.includes(step) ? d : [...d, step]));
     go(step + 1);
+  }
+
+    function confirmPublish() {
+    sessionStorage.setItem(PUBLISHED_KEY, JSON.stringify(summaryFrom(draft)));
+    router.push("/researcher/projects/demo/published");
   }
 
   const cost = projectCost(draft.enumerators, payAmount(draft));
@@ -286,6 +293,42 @@ export function CreateProjectWizard() {
                 className="h-9 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-xs font-bold text-white"
               >
                 Save draft
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {confirming ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40" onClick={() => setConfirming(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="publish-title"
+            onClick={(e) => e.stopPropagation()}
+            className="w-[380px] rounded-xl bg-white p-6 shadow-xl"
+          >
+            <div id="publish-title" className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
+              Publish Your Project?
+            </div>
+            <p className="mt-1 text-xs leading-4 text-[color:var(--color-text-secondary)]">
+              Your project will be visible to eligible enumerators to view and apply.
+            </p>
+            <div className="mt-5 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirming(false)}
+                className="h-9 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]"
+              >
+                Review Again
+              </button>
+              <button
+                type="button"
+                autoFocus
+                onClick={confirmPublish}
+                className="h-9 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-xs font-bold text-white"
+              >
+                Publish Project
               </button>
             </div>
           </div>
