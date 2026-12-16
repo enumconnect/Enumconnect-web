@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 import { getNigerianLgas, nigerianStates } from "@/features/auth/lib/nigerianLocations";
 import { EnumeratorCard } from "@/features/projects/components/EnumeratorCard";
@@ -80,6 +81,7 @@ export function FindEnumerators() {
   const invite = (id: string) => setInvited((m) => ({ ...m, [id]: "Invited just now" }));
   const save = (id: string) => setSaved((m) => ({ ...m, [id]: !m[id] }));
   const profile = ENUMERATORS.find((e) => e.id === viewing);
+const params = useParams<{ id: string }>();
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-6 pt-8 pb-16">
@@ -98,12 +100,12 @@ export function FindEnumerators() {
             Verified enumerators who match your project. Invite the ones you like to apply.
           </p>
         </div>
-        <button
-          type="button"
-          className="h-9 shrink-0 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]"
-        >
-          See applicants (7)
-        </button>
+        <Link
+  href={`/researcher/projects/${params.id}/applicants`}
+  className="inline-flex h-9 shrink-0 items-center rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]"
+>
+  See applicants (7)
+</Link>
       </div>
 
       <div className="mt-6 grid grid-cols-[256px_1fr] items-start gap-6">

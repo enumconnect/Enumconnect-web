@@ -6,6 +6,7 @@ export const routes = {
   howItWorks: "/#how-it-works",
   researcherGuide: "/guide/researchers",
   contact: "mailto:enumconnect@gmail.com",
+ Researcer_review/pay
 
   // Project-scoped routes
   projectReview: (id: string) => `/researcher/projects/${id}/review`,
@@ -14,3 +15,8 @@ export const routes = {
   rateTeam: (projectId: string) => `/researcher/projects/${projectId}/rate-team`,
   projectComplete: (projectId: string) => `/researcher/projects/${projectId}/complete`,
 } as const;
+
+  projectReview: (id: string) => `/researcher/projects/${id}/review`,
+  main: "/dashboard",
+} as const;
+ main
