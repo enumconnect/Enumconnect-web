@@ -245,3 +245,195 @@ export type FlaggedHouseholdData = {
   totalAnswers: number;
   enumeratorName: string;
 };
+
+// ─── Screen 2: Enumerator review ("Aisha B.'s work") ─────────────────────────
+
+export type ResponseCheckStatus = "pass" | "flag_checked" | "rejected";
+
+export type ResponseRow = {
+  id: string;
+  householdNumber: number;
+  area: string;
+  /** e.g. "22 min" */
+  timeTaken: string;
+  checkStatus: ResponseCheckStatus;
+};
+
+export type FlagCheckedNote = {
+  householdLabel: string;
+  /** What you asked + enumerator reply */
+  reply: string;
+  conversationHref: string;
+};
+
+export type EnumeratorReviewData = {
+  enumeratorId: string;
+  enumeratorName: string;
+  initials: string;
+  /** e.g. "Ready to review" */
+  statusLabel: string;
+  /** e.g. "Household water use survey · Tarauni LGA · Submitted Fri 28 Nov, 4:10 pm" */
+  meta: string;
+  projectTitle: string;
+  projectId: string;
+  backHref: string;
+  /** All response rows */
+  responses: ResponseRow[];
+  /** Pay per approval, used to compute pay-on-approval */
+  payPerResponse: number;
+  flagCheckedNotes: FlagCheckedNote[];
+};
+
+// ─── Screen 3: Approve modal ──────────────────────────────────────────────────
+
+export type ApproveModalData = {
+  enumeratorName: string;
+  responsesApproved: number;
+  totalResponses: number;
+  payAmount: number;
+  /** e.g. "Bank account on file" */
+  paidTo: string;
+};
+
+// ─── Screens 4 & 5: Correction / Reject modal (shared shape) ─────────────────
+
+export type RadioOption = {
+  id: string;
+  label: string;
+};
+
+export type ActionModalData = {
+  /** Modal heading, e.g. "Ask Chinedu to fix Household 31?" */
+  title: string;
+  /** Short body paragraph below heading */
+  description: string;
+  /** Field label for the radio group, e.g. "What needs fixing?" */
+  radioLabel: string;
+  options: RadioOption[];
+  /** Label for the note textarea, e.g. "Note to Chinedu" */
+  noteLabel: string;
+  defaultNote: string;
+  /** Heading inside the amber info box */
+  whatsNextTitle: string;
+  whatsNextBody: string;
+  /** Confirm button label, e.g. "Send for correction" or "Reject response" */
+  confirmLabel: string;
+};
+
+// ─── Screen 6: Rate your team ─────────────────────────────────────────────────
+
+export type RatableEnumerator = {
+  id: string;
+  name: string;
+  initials: string;
+  /** e.g. "40 of 40 approved · Nassarawa LGA" */
+  summaryLine: string;
+  approvedCount: number;
+  totalCount: number;
+  rejectedCount: number;
+};
+
+export type SavedRating = {
+  enumeratorId: string;
+  overall: number;
+  quality: number;
+  onTime: number;
+  followedInstructions: number;
+  comment: string;
+  trusted: boolean;
+};
+
+export type RateTeamData = {
+  projectId: string;
+  projectTitle: string;
+  rateDeadline: string;
+  enumerators: RatableEnumerator[];
+  /** Pre-saved ratings — empty until user submits */
+  savedRatings: SavedRating[];
+  /** IDs already in trusted team before this rating session */
+  trustedTeamIds: string[];
+  /** href to go back */
+  backHref: string;
+  /** href to close project after rating */
+  closeProjectHref: string;
+};
+
+// ─── Screen 7: Payments ───────────────────────────────────────────────────────
+
+export type PaymentTxStatus =
+  | "successful"
+  | "processing"
+  | "received"
+  | "failed"
+  | "refunded";
+
+export type PaymentTransaction = {
+  id: string;
+  date: string;
+  /** Primary line, e.g. "Payout to Ibrahim Musa" */
+  what: string;
+  /** Secondary line, e.g. "Household water use survey · 40 approved" */
+  whatDetail?: string;
+  reference: string;
+  amount: number;
+  status: PaymentTxStatus;
+  /** Extra note under status, e.g. "Not charged" */
+  statusNote?: string;
+};
+
+export type ProjectFinanceSummary = {
+  projectTitle: string;
+  funded: number;
+  paidToEnumerators: number;
+  waitingApproval: number;
+  serviceFee: number;
+  /** "Not yet used" (payments) or "Refunded" or "Left over" depending on context */
+  remainderLabel: string;
+  remainder: number;
+};
+
+export type PaymentsPageData = {
+  stats: {
+    paidIn: { value: number; caption: string };
+    paidToEnumerators: { value: number; caption: string };
+    waitingApproval: { value: number; caption: string };
+    serviceFees: { value: number; caption: string };
+  };
+  transactions: PaymentTransaction[];
+  projectSummary: ProjectFinanceSummary;
+  /** All project titles for the "Change project" dropdown */
+  projectOptions: string[];
+};
+
+// ─── Screen 8: Project complete ───────────────────────────────────────────────
+
+export type CompletedStepperStage = {
+  label: string;
+  date: string;
+};
+
+export type DatasetDownload = {
+  label: string;
+  description: string;
+  sizeLabel: string;
+};
+
+export type ProjectCompleteData = {
+  projectId: string;
+  projectTitle: string;
+  closedDate: string;
+  stats: {
+    approvedResponses: { value: number; caption: string };
+    enumeratorsPaid: { value: number; caption: string };
+    rejectedResponses: { value: number; caption: string };
+    totalSpent: { value: string; caption: string };
+  };
+  completedStepper: CompletedStepperStage[];
+  datasetDescription: string;
+  downloads: DatasetDownload[];
+  financeSummary: ProjectFinanceSummary;
+  /** All project titles for the "Change project" dropdown */
+  projectOptions: string[];
+  /** Number of enumerators for "Run this again" copy */
+  teamSize: number;
+};
