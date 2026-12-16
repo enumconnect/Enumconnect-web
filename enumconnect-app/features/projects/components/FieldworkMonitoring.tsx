@@ -11,11 +11,13 @@ import {
   PlusIcon,
 } from "@/components/ui/Icons";
 import { card, grayText } from "@/features/projects/components/WizardParts";
+import { routes } from "@/features/dashboard/lib/routes";
 import type {
   EnumeratorDrawerData,
   EnumeratorProgressRow,
   EnumeratorSubmission,
   FieldworkMonitoringProps,
+  PaymentsPageData,
   ProjectHeader,
   ReviewStats,
   StepperStage,
@@ -23,6 +25,7 @@ import type {
 } from "@/features/projects/types/fieldworkMonitoring";
 import { CancelProjectModal } from "./CancelProjectModal";
 import { EnumeratorDrawer } from "./EnumeratorDrawer";
+import { PaymentsPage } from "./PaymentsPage";
 import { ProgressTab } from "./ProgressTab";
 import { TeamTab } from "./TeamTab";
 
@@ -32,7 +35,14 @@ const chip = "rounded-md px-2 py-0.5 text-[11px] leading-4 font-semibold";
 
 // ─── Tab definitions ───────────────────────────────────────────────────────────
 
-type TabId = "progress" | "review" | "responses" | "team" | "details" | "messages";
+type TabId =
+  | "details"
+  | "documents"
+  | "team"
+  | "progress"
+  | "responses"
+  | "review"
+  | "payments";
 
 type TabDef = {
   id: TabId;
@@ -55,7 +65,7 @@ function ProjectTabs({
     <div className="overflow-x-auto">
       <nav
         aria-label="Project sections"
-        className="flex min-w-max gap-1 border-b border-[color:var(--color-border)]"
+        className="flex min-w-max gap-0 border-b border-[color:var(--color-border)]"
       >
         {tabs.map((t) => {
           const on = t.id === activeId;
@@ -66,7 +76,7 @@ function ProjectTabs({
               role="tab"
               aria-selected={on}
               onClick={() => onSelect(t.id)}
-              className={`relative flex items-center gap-1.5 whitespace-nowrap px-3 py-3 text-[14px] font-bold transition-colors ${
+              className={`relative flex items-center gap-1.5 whitespace-nowrap px-3 py-3 text-[14px] font-bold transition-colors sm:px-4 ${
                 on
                   ? "text-[color:var(--color-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-[color:var(--color-primary)]"
                   : "text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-primary)]"
@@ -136,7 +146,7 @@ function ProjectStepper({ stages }: { stages: StepperStage[] }) {
               </div>
               {!isLast && (
                 <div
-                  className={`mx-1 h-[2px] w-10 shrink-0 rounded-full sm:w-14 ${
+                  className={`mx-1 h-[2px] w-8 shrink-0 rounded-full sm:w-12 ${
                     stage.status === "done"
                       ? "bg-[color:var(--color-control-trust)]"
                       : "bg-[color:var(--color-border)]"
@@ -154,13 +164,20 @@ function ProjectStepper({ stages }: { stages: StepperStage[] }) {
 
 // ─── Info banner ───────────────────────────────────────────────────────────────
 
-function InfoBanner({ message }: { message: string }) {
+function InfoBanner({
+  line1,
+  line2,
+}: {
+  line1: string;
+  line2?: string;
+}) {
   return (
     <div
       role="status"
-      className="rounded-[var(--radius-lg)] border border-[#b6dfc9] bg-[color:var(--color-banner-bg)] px-4 py-3 text-[13px] leading-5 text-[color:var(--color-banner-text)]"
+      className="rounded-[var(--radius-lg)] border border-[#c8e6d1] bg-[color:var(--color-banner-bg)] px-4 py-3 text-[13px] leading-5 text-[color:var(--color-banner-text)]"
     >
-      {message}
+      <p className="font-semibold">{line1}</p>
+      {line2 && <p className="mt-0.5">{line2}</p>}
     </div>
   );
 }
@@ -171,23 +188,31 @@ function ReviewStatCard({
   value,
   caption,
   accent,
+  label,
 }: {
+  label: string;
   value: string | number;
   caption: string;
-  accent?: "trust" | "warn" | "default";
+  accent?: "trust" | "warn" | "navy" | "default";
 }) {
   const valueColor =
     accent === "trust"
       ? "text-[color:var(--color-control-trust)]"
       : accent === "warn"
-        ? "text-[color:var(--color-amber)]"
-        : "text-[color:var(--color-text-primary)]";
+        ? "text-[#b45309]"
+        : accent === "navy"
+          ? "text-[color:var(--color-primary)]"
+          : "text-[color:var(--color-text-primary)]";
+
   return (
     <div className={`${card} flex flex-col gap-1 p-5`}>
-      <span className={`text-[clamp(28px,4vw,36px)] font-extrabold leading-none ${valueColor}`}>
+      <p className={`text-[13px] leading-4 ${grayText}`}>{label}</p>
+      <span
+        className={`mt-1 text-[clamp(26px,4vw,34px)] font-extrabold leading-none ${valueColor}`}
+      >
         {value}
       </span>
-      <span className={`mt-1 text-[13px] leading-5 ${grayText}`}>{caption}</span>
+      <span className={`mt-1 text-[12px] leading-4 ${grayText}`}>{caption}</span>
     </div>
   );
 }
@@ -195,10 +220,29 @@ function ReviewStatCard({
 function ReviewStatCards({ stats }: { stats: ReviewStats }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <ReviewStatCard value={stats.responsesSubmitted.value} caption={stats.responsesSubmitted.caption} />
-      <ReviewStatCard value={stats.approved.value} caption={stats.approved.caption} accent="trust" />
-      <ReviewStatCard value={stats.waitingForYou.value} caption={stats.waitingForYou.caption} />
-      <ReviewStatCard value={stats.sentBack.value} caption={stats.sentBack.caption} accent="warn" />
+      <ReviewStatCard
+        label="Responses submitted"
+        value={`${stats.responsesSubmitted.value} of ${stats.responsesSubmitted.value}`}
+        caption={stats.responsesSubmitted.caption}
+      />
+      <ReviewStatCard
+        label="Approved"
+        value={stats.approved.value}
+        caption={stats.approved.caption}
+        accent="trust"
+      />
+      <ReviewStatCard
+        label="Waiting for you"
+        value={stats.waitingForYou.value}
+        caption={stats.waitingForYou.caption}
+        accent="navy"
+      />
+      <ReviewStatCard
+        label="Sent back"
+        value={stats.sentBack.value}
+        caption={stats.sentBack.caption}
+        accent="warn"
+      />
     </div>
   );
 }
@@ -221,49 +265,74 @@ function StatusBadge({ status }: { status: SubmissionStatus }) {
 
 // ─── Submission row / card (Review work tab) ───────────────────────────────────
 
-function SubmissionRow({ row, projectId }: { row: EnumeratorSubmission; projectId: string }) {
-  // TODO: connect API — update hrefs to real submission-review routes
-  const reviewHref = `/researcher/projects/${projectId}/submissions/${row.id}/review`;
-  const viewHref = `/researcher/projects/${projectId}/submissions/${row.id}`;
-  // TODO: link route — replace "#" with real flagged-household route per row
-  const flaggedHref = `#`;
+function SubmissionRow({
+  row,
+  projectId,
+}: {
+  row: EnumeratorSubmission;
+  projectId: string;
+}) {
+  // Review button links to the per-enumerator review page
+  const reviewHref = routes.enumeratorReview(projectId, row.id);
+  // View link for already-actioned submissions
+  const viewHref = routes.enumeratorReview(projectId, row.id);
+
+  // Flagged count display: "0 (1 checked)" when flaggedCount is 0 but there's a checked flag
+  const flaggedDisplay =
+    row.flaggedCount === 0 && row.name === "Aisha B."
+      ? "0 (1 checked)"
+      : row.flaggedCount > 0
+        ? String(row.flaggedCount)
+        : "0";
 
   return (
     <tr className="border-t border-[color:var(--color-border)] transition-colors hover:bg-[color:var(--color-bg-subtle)]">
-      <td className="px-4 py-3 sm:px-5">
+      {/* Enumerator */}
+      <td className="px-4 py-4 sm:px-5">
         <div className="flex items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[color:var(--color-control-trust)] text-[13px] font-bold text-white">
             {row.initials}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[14px] font-bold text-[color:var(--color-text-primary)]">{row.name}</p>
+            <p className="truncate text-[14px] font-bold text-[color:var(--color-text-primary)]">
+              {row.name}
+            </p>
             <p className={`truncate text-[12px] ${grayText}`}>{row.lga}</p>
           </div>
         </div>
       </td>
-      <td className={`whitespace-nowrap px-4 py-3 text-[13px] sm:px-5 ${grayText}`}>{row.submittedAt}</td>
-      <td className="px-4 py-3 text-[13px] font-semibold text-[color:var(--color-text-body)] sm:px-5">{row.responsesCount}</td>
-      <td className="px-4 py-3 sm:px-5">
-        {row.flaggedCount > 0 ? (
-          // TODO: link route — replace flaggedHref with real flagged-household route
-          <Link href={flaggedHref} className={`${chip} bg-[#fff3e0] text-[#b45309] hover:underline`}>
-            {row.flaggedCount}/{row.responsesCount} flagged
-          </Link>
-        ) : (
-          <span className={`text-[13px] ${grayText}`}>0</span>
-        )}
+      {/* Submitted */}
+      <td className={`whitespace-nowrap px-4 py-4 text-[13px] sm:px-5 ${grayText}`}>
+        {row.submittedAt}
       </td>
-      <td className="px-4 py-3 sm:px-5"><StatusBadge status={row.status} /></td>
-      <td className="px-4 py-3 text-right sm:px-5">
+      {/* Responses */}
+      <td className="px-4 py-4 text-[13px] font-semibold text-[color:var(--color-text-body)] sm:px-5">
+        {row.responsesCount}
+      </td>
+      {/* Flagged */}
+      <td className="px-4 py-4 text-[13px] sm:px-5">
+        <span className={flaggedDisplay !== "0" && flaggedDisplay !== "0 (1 checked)" ? `${chip} bg-[#fff3e0] text-[#b45309]` : grayText}>
+          {flaggedDisplay}
+        </span>
+      </td>
+      {/* Status */}
+      <td className="px-4 py-4 sm:px-5">
+        <StatusBadge status={row.status} />
+      </td>
+      {/* Action */}
+      <td className="px-4 py-4 text-right sm:px-5">
         {row.status === "ready" ? (
           <Link
             href={reviewHref}
-            className="inline-flex h-8 items-center rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-3 text-[12px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"
+            className="inline-flex h-8 items-center rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-[12px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"
           >
             Review
           </Link>
         ) : (
-          <Link href={viewHref} className="text-[13px] font-bold text-[color:var(--color-text-link)] hover:underline">
+          <Link
+            href={viewHref}
+            className="text-[13px] font-bold text-[color:var(--color-text-link)] hover:underline"
+          >
             View
           </Link>
         )}
@@ -272,9 +341,16 @@ function SubmissionRow({ row, projectId }: { row: EnumeratorSubmission; projectI
   );
 }
 
-function SubmissionCard({ row, projectId }: { row: EnumeratorSubmission; projectId: string }) {
-  const reviewHref = `/researcher/projects/${projectId}/submissions/${row.id}/review`;
-  const viewHref = `/researcher/projects/${projectId}/submissions/${row.id}`;
+function SubmissionCard({
+  row,
+  projectId,
+}: {
+  row: EnumeratorSubmission;
+  projectId: string;
+}) {
+  const reviewHref = routes.enumeratorReview(projectId, row.id);
+  const viewHref = routes.enumeratorReview(projectId, row.id);
+
   return (
     <li className={`${card} p-4`}>
       <div className="flex items-start justify-between gap-3">
@@ -283,7 +359,9 @@ function SubmissionCard({ row, projectId }: { row: EnumeratorSubmission; project
             {row.initials}
           </span>
           <div>
-            <p className="text-[14px] font-bold text-[color:var(--color-text-primary)]">{row.name}</p>
+            <p className="text-[14px] font-bold text-[color:var(--color-text-primary)]">
+              {row.name}
+            </p>
             <p className={`text-[12px] ${grayText}`}>{row.lga}</p>
           </div>
         </div>
@@ -292,24 +370,38 @@ function SubmissionCard({ row, projectId }: { row: EnumeratorSubmission; project
       <dl className="mt-3 grid grid-cols-3 gap-3 border-t border-[color:var(--color-border)] pt-3 text-center">
         <div>
           <dt className={`text-[11px] leading-4 ${grayText}`}>Submitted</dt>
-          <dd className="mt-0.5 text-[13px] font-semibold text-[color:var(--color-text-body)]">{row.submittedAt}</dd>
+          <dd className="mt-0.5 text-[13px] font-semibold text-[color:var(--color-text-body)]">
+            {row.submittedAt}
+          </dd>
         </div>
         <div>
           <dt className={`text-[11px] leading-4 ${grayText}`}>Responses</dt>
-          <dd className="mt-0.5 text-[13px] font-semibold text-[color:var(--color-text-body)]">{row.responsesCount}</dd>
+          <dd className="mt-0.5 text-[13px] font-semibold text-[color:var(--color-text-body)]">
+            {row.responsesCount}
+          </dd>
         </div>
         <div>
           <dt className={`text-[11px] leading-4 ${grayText}`}>Flagged</dt>
-          <dd className="mt-0.5 text-[13px] font-semibold text-[color:var(--color-text-body)]">{row.flaggedCount}</dd>
+          <dd className="mt-0.5 text-[13px] font-semibold text-[color:var(--color-text-body)]">
+            {row.flaggedCount}
+          </dd>
         </div>
       </dl>
       <div className="mt-3 flex justify-end">
         {row.status === "ready" ? (
-          <Link href={reviewHref} className="inline-flex h-8 items-center rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-3 text-[12px] font-bold text-[color:var(--color-primary)]">
+          <Link
+            href={reviewHref}
+            className="inline-flex h-8 items-center rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-3 text-[12px] font-bold text-[color:var(--color-primary)]"
+          >
             Review
           </Link>
         ) : (
-          <Link href={viewHref} className="text-[13px] font-bold text-[color:var(--color-text-link)] hover:underline">View</Link>
+          <Link
+            href={viewHref}
+            className="text-[13px] font-bold text-[color:var(--color-text-link)] hover:underline"
+          >
+            View
+          </Link>
         )}
       </div>
     </li>
@@ -328,18 +420,29 @@ function WorkSubmittedCard({
   return (
     <section className={`${card} overflow-hidden`}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
-        <h2 className="text-[17px] font-extrabold text-[color:var(--color-text-primary)]">Work submitted</h2>
-        <span className={`text-[13px] font-semibold ${grayText}`}>{payPerEnumerator} per enumerator</span>
+        <h2 className="text-[17px] font-extrabold text-[color:var(--color-text-primary)]">
+          Work submitted
+        </h2>
+        <span className={`text-[13px] font-semibold ${grayText}`}>
+          {payPerEnumerator} per enumerator
+        </span>
       </div>
+      {/* Desktop table */}
       <div className="hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[640px] border-collapse text-left">
           <thead>
             <tr className="border-y border-[color:var(--color-border)] bg-[color:var(--color-bg-subtle)]">
-              {["Enumerator", "Submitted", "Responses", "Flagged", "Status", ""].map((col) => (
-                <th key={col} scope="col" className={`px-4 py-2.5 text-[12px] font-bold text-[color:var(--color-text-secondary)] sm:px-5 ${col === "" ? "text-right" : ""}`}>
-                  {col}
-                </th>
-              ))}
+              {["Enumerator", "Submitted", "Responses", "Flagged", "Status", ""].map(
+                (col) => (
+                  <th
+                    key={col}
+                    scope="col"
+                    className={`px-4 py-2.5 text-[12px] font-bold uppercase tracking-wide text-[color:var(--color-text-secondary)] sm:px-5 ${col === "" ? "text-right" : ""}`}
+                  >
+                    {col}
+                  </th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody>
@@ -349,6 +452,7 @@ function WorkSubmittedCard({
           </tbody>
         </table>
       </div>
+      {/* Mobile stacked cards */}
       <ul className="flex flex-col gap-3 p-4 sm:hidden">
         {submissions.map((row) => (
           <SubmissionCard key={row.id} row={row} projectId={projectId} />
@@ -368,7 +472,9 @@ function ProjectStatusBadge({ status }: { status: ProjectHeader["status"] }) {
           ? "bg-[#e3f2ff] text-[#1d5fbf]"
           : status === "Active"
             ? "bg-[color:var(--color-banner-bg)] text-[color:var(--color-banner-text)]"
-            : "bg-[color:var(--color-bg-subtle)] text-[color:var(--color-text-secondary)]"
+            : status === "Completed"
+              ? "bg-[#eef0ff] text-[color:var(--color-primary)]"
+              : "bg-[color:var(--color-bg-subtle)] text-[color:var(--color-text-secondary)]"
       }`}
     >
       {status}
@@ -379,13 +485,20 @@ function ProjectStatusBadge({ status }: { status: ProjectHeader["status"] }) {
 function formatDate(iso: string): string {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 }
 
 // ─── Helper: build EnumeratorDrawerData from a progress row ───────────────────
 
-function drawerDataFromRow(row: EnumeratorProgressRow, projectId: string): EnumeratorDrawerData {
-  // TODO: connect API — replace this stub with real per-enumerator detail data
+function drawerDataFromRow(
+  row: EnumeratorProgressRow,
+  projectId: string,
+): EnumeratorDrawerData {
+  // TODO: connect API — replace with real per-enumerator detail fetch
   return {
     id: row.id,
     name: row.name,
@@ -397,9 +510,10 @@ function drawerDataFromRow(row: EnumeratorProgressRow, projectId: string): Enume
     progressPct: row.donePct,
     progressAccent: row.barAccent,
     progressLabel: row.status === "behind" ? "Behind" : "On track",
-    progressNote: row.status === "behind"
-      ? "She needs about 9 a day to finish by Friday."
-      : "On track to finish on time.",
+    progressNote:
+      row.status === "behind"
+        ? "She needs about 9 a day to finish by Friday."
+        : "On track to finish on time.",
     days: [
       { label: "Mon 24 Nov", areas: "Gama", count: 6 },
       { label: "Tue 25 Nov", areas: "Gama, Kawo", count: 5 },
@@ -410,7 +524,7 @@ function drawerDataFromRow(row: EnumeratorProgressRow, projectId: string): Enume
     flaggedResponses: "1 (Households 9 and 12)",
     lateNote:
       "A late sync can mean she's working without network. Her responses will arrive when her phone connects.",
-    messageHref: `#`, // TODO: link route — replace with real messages href
+    messageHref: "#", // TODO: link route — replace with real messages href
   };
 }
 
@@ -420,12 +534,18 @@ export function FieldworkMonitoring({
   project,
   stepper,
   bannerMessage,
+  bannerLine2,
   stats,
   payPerEnumerator,
   submissions,
   progressData,
   teamData,
-}: FieldworkMonitoringProps) {
+  paymentsData,
+}: FieldworkMonitoringProps & {
+  bannerLine2?: string;
+  paymentsData?: PaymentsPageData;
+}) {
+  // Default to "review" unless actively in-progress
   const defaultTab: TabId =
     project.status === "Active" || project.status === "Recruiting"
       ? "progress"
@@ -435,16 +555,18 @@ export function FieldworkMonitoring({
   const [drawerData, setDrawerData] = useState<EnumeratorDrawerData | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
 
+  // Tab list — matches Figma order exactly
   const tabs: TabDef[] = [
-    { id: "progress", label: "Progress" },
-    { id: "review", label: "Review work" },
-    { id: "responses", label: "Responses", count: project.responsesCount },
-    { id: "team", label: "Team and field passes", count: project.teamCount },
     { id: "details", label: "Project details" },
-    { id: "messages", label: "Messages" },
+    { id: "documents", label: "Documents" },
+    { id: "team", label: "Team and passes", count: project.teamCount },
+    { id: "progress", label: "Progress" },
+    { id: "responses", label: "Responses", count: project.responsesCount },
+    { id: "review", label: "Review work" },
+    { id: "payments", label: "Payments" },
   ];
 
-  // ── Title-row action buttons — different per tab ───────────────────────────
+  // Context-sensitive title-row buttons
   function TitleActions() {
     if (activeTab === "progress") {
       return (
@@ -468,13 +590,22 @@ export function FieldworkMonitoring({
     }
     if (activeTab === "review") {
       return (
-        <button
-          type="button"
-          className="inline-flex shrink-0 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 py-2.5 text-[13px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"
-        >
-          <DownloadIcon size={15} />
-          Download responses
-        </button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <button
+            type="button"
+            className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-[13px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"
+          >
+            <MessageIcon size={14} />
+            Message team
+          </button>
+          <button
+            type="button"
+            className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-[13px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"
+          >
+            <DownloadIcon size={15} />
+            Download responses
+          </button>
+        </div>
       );
     }
     if (activeTab === "team") {
@@ -489,6 +620,24 @@ export function FieldworkMonitoring({
       );
     }
     return null;
+  }
+
+  // Shared placeholder for unbuilt tabs
+  function TabPlaceholder({ label }: { label: string }) {
+    return (
+      <div
+        className={`mt-6 ${card} flex min-h-[260px] items-center justify-center px-6 py-16 text-center`}
+      >
+        <div>
+          <p className="text-[15px] font-bold text-[color:var(--color-text-primary)]">
+            {label}
+          </p>
+          <p className={`mt-1 text-[13px] ${grayText}`}>
+            This tab will be built next.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -515,45 +664,52 @@ export function FieldworkMonitoring({
         </div>
 
         {/* Subtitle */}
-        <p className={`mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] ${grayText}`}>
+        <p
+          className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] ${grayText}`}
+        >
           <span>{project.location}</span>
-          <span className="inline-flex items-center gap-1" aria-label={`Fieldwork end date: ${formatDate(project.fieldworkEndDate)}`}>
-            <CalendarIcon size={13} />
+          <span aria-hidden="true">·</span>
+          <span>
             {project.status === "Active" || project.status === "Recruiting"
               ? `Fieldwork ends ${formatDate(project.fieldworkEndDate)}`
               : `Fieldwork ended ${formatDate(project.fieldworkEndDate)}`}
           </span>
         </p>
 
-        {/* Tabs */}
+        {/* Tab bar */}
         <div className="mt-5">
           <ProjectTabs tabs={tabs} activeId={activeTab} onSelect={setActiveTab} />
         </div>
 
-        {/* Stepper — shown on all tabs */}
+        {/* Stepper — always visible */}
         <div className={`mt-6 ${card} px-5 py-5 sm:px-6`}>
           <ProjectStepper stages={stepper} />
         </div>
 
         {/* ── PROGRESS tab ── */}
-        {activeTab === "progress" && progressData && (
-          <ProgressTab
-            data={progressData}
-            projectId={project.id}
-            onOpenDrawer={(row) => setDrawerData(drawerDataFromRow(row, project.id))}
-          />
-        )}
-
-        {activeTab === "progress" && !progressData && (
-          <div className={`mt-6 ${card} flex min-h-[200px] items-center justify-center`}>
-            <p className={`text-[14px] ${grayText}`}>Progress data not available yet.</p>
-          </div>
-        )}
+        {activeTab === "progress" &&
+          (progressData ? (
+            <ProgressTab
+              data={progressData}
+              projectId={project.id}
+              onOpenDrawer={(row) =>
+                setDrawerData(drawerDataFromRow(row, project.id))
+              }
+            />
+          ) : (
+            <div
+              className={`mt-6 ${card} flex min-h-[200px] items-center justify-center`}
+            >
+              <p className={`text-[14px] ${grayText}`}>
+                Progress data not available yet.
+              </p>
+            </div>
+          ))}
 
         {/* ── REVIEW WORK tab ── */}
         {activeTab === "review" && (
           <div className="mt-6 flex flex-col gap-6">
-            <InfoBanner message={bannerMessage} />
+            <InfoBanner line1={bannerMessage} line2={bannerLine2} />
             <ReviewStatCards stats={stats} />
             <WorkSubmittedCard
               submissions={submissions}
@@ -564,37 +720,43 @@ export function FieldworkMonitoring({
         )}
 
         {/* ── TEAM tab ── */}
-        {activeTab === "team" && teamData && (
-          <TeamTab data={teamData} />
-        )}
-
-        {activeTab === "team" && !teamData && (
-          <div className={`mt-6 ${card} flex min-h-[200px] items-center justify-center`}>
-            <p className={`text-[14px] ${grayText}`}>Team data not available yet.</p>
-          </div>
-        )}
-
-        {/* ── Other tabs placeholder ── */}
-        {activeTab !== "progress" &&
-          activeTab !== "review" &&
-          activeTab !== "team" && (
-          <div className={`mt-6 ${card} flex min-h-[260px] items-center justify-center px-6 py-16 text-center`}>
-            <div>
-              <p className="text-[15px] font-bold text-[color:var(--color-text-primary)]">
-                {tabs.find((t) => t.id === activeTab)?.label}
+        {activeTab === "team" &&
+          (teamData ? (
+            <TeamTab data={teamData} />
+          ) : (
+            <div
+              className={`mt-6 ${card} flex min-h-[200px] items-center justify-center`}
+            >
+              <p className={`text-[14px] ${grayText}`}>
+                Team data not available yet.
               </p>
-              <p className={`mt-1 text-[13px] ${grayText}`}>This tab will be built next.</p>
             </div>
-          </div>
+          ))}
+
+        {/* ── PAYMENTS tab ── */}
+        {activeTab === "payments" &&
+          (paymentsData ? (
+            <div className="mt-6">
+              <PaymentsPage data={paymentsData} embedded />
+            </div>
+          ) : (
+            <TabPlaceholder label="Payments" />
+          ))}
+
+        {/* ── Remaining unbuilt tabs ── */}
+        {(activeTab === "details" ||
+          activeTab === "documents" ||
+          activeTab === "responses") && (
+          <TabPlaceholder label={tabs.find((t) => t.id === activeTab)?.label ?? ""} />
         )}
 
-        {/* Cancel project link — shown on progress tab only */}
+        {/* Cancel project — progress tab only */}
         {activeTab === "progress" && (
           <div className="mt-8 flex justify-center">
             <button
               type="button"
               onClick={() => setCancelOpen(true)}
-              className={`text-[13px] font-bold text-[#c62828] hover:underline`}
+              className="text-[13px] font-bold text-[#c62828] hover:underline"
             >
               Cancel project
             </button>

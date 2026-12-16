@@ -264,3 +264,92 @@ export function PlusIcon({ size = 16, className = "" }: IconProps) {
     </svg>
   );
 }
+
+/** ∨ Chevron down — for dropdowns and "Change project" select */
+export function ChevronDownIcon({ size = 16, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported chevron-down icon path */}
+      <path d="M5 8l5 5 5-5" />
+    </svg>
+  );
+}
+
+/** ↗ External link — for "See the conversation" and similar outbound links */
+export function ExternalLinkIcon({ size = 14, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported external-link icon path */}
+      <path d="M11 3h6v6M17 3l-9 9M8 5H4a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1v-4" />
+    </svg>
+  );
+}
+
+/** ● Filled circle check — for completed stepper stages (Screen 8) */
+export function CircleCheckIcon({ size = 24, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      stroke="none"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported circle-check icon path */}
+      <circle cx="12" cy="12" r="12" />
+      <path
+        d="M7 12l3.5 3.5L17 8"
+        fill="none"
+        stroke="white"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** ◎ Open/external — for the "Open" link in the response table */
+export function OpenIcon({ size = 14, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported open/expand icon path */}
+      <path d="M13 3h4v4M17 3l-7 7M8 5H4a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1v-4" />
+    </svg>
+  );
+}
