@@ -229,7 +229,7 @@ export function EnumeratorProfile({
                 Message
               </button>
               <button type="button" onClick={onSave} aria-pressed={saved} className={outline}>
-                {saved ? "★ Saved" : "☆ Save enumerator"}
+                {saved ? "☆ Saved" : "☆ Save enumerator"}
               </button>
               {invited ? (
                 <span className="h-9 content-center rounded-md bg-[#e3f2ff] px-3 text-xs leading-9 font-semibold text-[#1d5fbf]">Invited · waiting</span>

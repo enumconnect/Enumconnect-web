@@ -66,7 +66,7 @@ export function EnumeratorCard({
             View profile
           </button>
           {invited ? (
-            <span className={`${chip} bg-[#e3f2ff] text-[#1d5fbf]`}>Invited · waiting</span>
+            <span className={`${chip} bg-[#e3f2ff] text-[#1d5fbf]`}>{invited === "Invited just now" ? "Invited" : "Invited · waiting"}</span>
           ) : (
             <button
               type="button"
@@ -77,7 +77,7 @@ export function EnumeratorCard({
             </button>
           )}
         </div>
-        {invited ? <span className={`text-[11px] leading-4 ${grayText}`}>{invited}</span> : null}
+        {invited && invited !== "Invited just now" ? <span className={`text-[11px] leading-4 ${grayText}`}>{invited}</span> : null}
         <button type="button" onClick={onSave} aria-pressed={saved} className={link}>
           {saved ? "★ Saved" : "☆ Save enumerator"}
           {saved && e.savedNote ? ` · ${e.savedNote}` : ""}

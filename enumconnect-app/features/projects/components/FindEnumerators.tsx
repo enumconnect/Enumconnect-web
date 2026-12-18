@@ -7,6 +7,7 @@ import { getNigerianLgas, nigerianStates } from "@/features/auth/lib/nigerianLoc
 import { EnumeratorCard } from "@/features/projects/components/EnumeratorCard";
 import { EnumeratorProfile } from "@/features/projects/components/EnumeratorProfile";
 import { LgaFilter } from "@/features/projects/components/LgaFilter";
+import { Toast } from "@/features/projects/components/Toast";
 import { Icon, SelectBox, card, grayText, labelCls } from "@/features/projects/components/WizardParts";
 import { ENUMERATORS, LANGUAGE_OPTIONS, PROJECT, TYPE_OPTIONS } from "@/features/projects/data/enumerators";
 import {
@@ -74,6 +75,7 @@ export function FindEnumerators() {
     Object.fromEntries(ENUMERATORS.map((e) => [e.id, !!e.saved])),
   );
   const [viewing, setViewing] = useState<string | null>(null);
+  const [toast, setToast] = useState("");
 
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   const list = sortList(
@@ -81,8 +83,14 @@ export function FindEnumerators() {
     sort,
   );
   const counts = lgaCounts(ENUMERATORS, filters);
-  const invite = (id: string) => setInvited((m) => ({ ...m, [id]: "Invited just now" }));
-  const save = (id: string) => setSaved((m) => ({ ...m, [id]: !m[id] }));
+  const invite = (id: string) => {
+    setInvited((m) => ({ ...m, [id]: "Invited just now" }));
+    setToast("Invitation sent. They will get a message to apply.");
+  };
+  const save = (id: string) => {
+    if (!saved[id]) setToast("Enumerator saved. Find them in Saved.");
+    setSaved((m) => ({ ...m, [id]: !m[id] }));
+  };
   const profile = ENUMERATORS.find((e) => e.id === viewing);
   const params = useParams<{ id: string }>();
   const savedCount = Object.values(saved).filter(Boolean).length;
@@ -193,6 +201,8 @@ export function FindEnumerators() {
           </div>
         </section>
       </div>
+
+      {toast ? <Toast message={toast} onDone={() => setToast("")} /> : null}
 
       {profile ? (
         <EnumeratorProfile

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ApplicantCard } from "@/features/projects/components/ApplicantCard";
 import { EnumeratorProfile } from "@/features/projects/components/EnumeratorProfile";
+import { Toast } from "@/features/projects/components/Toast";
 import { Icon, card, grayText } from "@/features/projects/components/WizardParts";
 import { APPLICANTS, CLOSES, PAY, SLOTS, profileFor, type Applicant } from "@/features/projects/data/applicants";
 import { PROJECT } from "@/features/projects/data/enumerators";
@@ -131,6 +132,91 @@ function ConfirmTeamModal({
   );
 }
 
+function OffersSentModal({ onFieldNotes, onFund, onClose }: { onFieldNotes: () => void; onFund: () => void; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#00003d]/55" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="offers-sent-title"
+        onClick={(e) => e.stopPropagation()}
+        className="w-[400px] rounded-xl bg-white p-6 shadow-xl"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div id="offers-sent-title" className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
+              Offers Sent Successfully
+            </div>
+            <p className={`text-xs leading-4 ${grayText}`}>You can track responses from your project dashboard.</p>
+          </div>
+          <button type="button" aria-label="Close" onClick={onClose} className="px-2 text-xl leading-none text-[color:var(--color-text-secondary)]">
+            ×
+          </button>
+        </div>
+        <div className="mt-5 flex items-center justify-center gap-3">
+          <button type="button" onClick={onFieldNotes} className={outline}>
+            Add field instructions
+          </button>
+          <button type="button" autoFocus onClick={onFund} className={primary}>
+            Fund project
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FieldInstructionsModal({
+  value,
+  onChange,
+  onSave,
+  onClose,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSave: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#00003d]/55" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="field-instructions-title"
+        onClick={(e) => e.stopPropagation()}
+        className="w-[440px] rounded-xl bg-white p-6 shadow-xl"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div id="field-instructions-title" className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
+              Field Instructions (Optional)
+            </div>
+            <p className={`text-xs leading-4 ${grayText}`}>Share additional guidance enumerators need before starting fieldwork.</p>
+          </div>
+          <button type="button" aria-label="Close" onClick={onClose} className="px-2 text-xl leading-none text-[color:var(--color-text-secondary)]">
+            ×
+          </button>
+        </div>
+        <textarea
+          aria-label="Field instructions"
+          rows={5}
+          maxLength={600}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="e.g., Check-in time, meeting point, dress code, or local contact person…"
+          className="mt-4 w-full resize-y rounded-[var(--radius-md)] border border-[color:var(--color-border-default)] px-3 py-3 text-sm outline-none focus:border-[color:var(--color-border-focus)]"
+        />
+        <p className={`mt-1 text-xs leading-4 ${grayText}`}>Keep instructions brief and relevant to the assignment.</p>
+        <div className="mt-4 flex justify-end">
+          <button type="button" onClick={onSave} className={primary}>
+            Save Instructions
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
   const people = empty ? [] : APPLICANTS;
   const params = useParams<{ id: string }>();
@@ -145,6 +231,11 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
   const [viewing, setViewing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState("");
+  const [offersSent, setOffersSent] = useState(false);
+  const [offersModal, setOffersModal] = useState(false);
+  const [fieldModal, setFieldModal] = useState(false);
+  const [instructions, setInstructions] = useState("");
+  const [toast, setToast] = useState("");
 
   const lgas = Array.from(new Set(people.map((a) => a.lga)));
   const languages = Array.from(new Set(people.flatMap((a) => a.languages)));
@@ -168,8 +259,16 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
   const remaining = SLOTS - team.length;
   const viewed = people.find((a) => a.id === viewing);
 
-  const toggleSelect = (id: string) =>
+  const toggleSelect = (id: string) => {
+    if (offersSent) return;
+    if (!selected.includes(id) && selected.length < SLOTS) {
+      const name = people.find((a) => a.id === id)?.name;
+      if (name) setToast(`${name} added to your selection.`);
+    }
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : s.length < SLOTS ? [...s, id] : s));
+  };
+  const fundMessage = "Funding is the next screen (07 · Fund the project), which isn't built yet.";
+  const total = projectCost(team.length, PAY).total;
   const toggleShortlist = (id: string) =>
     setShortlist((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
@@ -197,6 +296,20 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
       <p className={`mt-1 text-sm leading-5 ${grayText}`}>
         {PROJECT.state} · {joinList(PROJECT.sites)} LGAs · {PROJECT.dates} · {SLOTS} enumerators × {formatNaira(PAY)} · applications close {CLOSES}
       </p>
+
+      {offersSent ? (
+        <div className="mt-4 flex items-center justify-between gap-6 rounded-xl border border-[#f4d9b0] bg-[#fef3e2] px-4 py-3">
+          <div>
+            <div className="text-xs leading-4 font-bold text-[color:var(--color-text-primary)]">Offers sent. Fund your project to start fieldwork.</div>
+            <p className="text-[11px] leading-4 text-[#b45309]">
+              Pay {formatNaira(total)} so your team can start on {startLabel(PROJECT.dates)}. Enumerators are only paid after you approve their work.
+            </p>
+          </div>
+          <button type="button" onClick={() => setNotice(fundMessage)} className="h-9 shrink-0 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-xs font-bold text-white">
+            Fund project
+          </button>
+        </div>
+      ) : null}
 
       <div role="tablist" className="mt-4 flex gap-6 border-b border-[color:var(--color-border)]">
         {tabs.map(([id, label]) => (
@@ -297,7 +410,7 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
                           a={a}
                           selected={selected.includes(a.id)}
                           shortlisted={shortlist.includes(a.id)}
-                          full={full}
+                          full={full || offersSent}
                           onSelect={() => toggleSelect(a.id)}
                           onShortlist={() => toggleShortlist(a.id)}
                           onView={() => setViewing(a.id)}
@@ -337,12 +450,14 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
                       </span>
                       {a.name}
                     </span>
-                    <button type="button" onClick={() => toggleSelect(a.id)} className="text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
-                      Remove
-                    </button>
+                    {offersSent ? null : (
+                      <button type="button" onClick={() => toggleSelect(a.id)} className="text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
+                        Remove
+                      </button>
+                    )}
                   </li>
                 ))}
-                {Array.from({ length: remaining }).map((_, i) => (
+                {Array.from({ length: offersSent ? 0 : remaining }).map((_, i) => (
                   <li key={i} className={`flex items-center gap-2 text-xs leading-4 ${grayText}`}>
                     <span className="size-6 rounded-full border border-dashed border-[color:var(--color-border-default)]" />
                     Open place
@@ -352,13 +467,15 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
               <button
                 type="button"
                 disabled={team.length === 0}
-                onClick={() => setConfirming(true)}
+                onClick={() => (offersSent ? setNotice(fundMessage) : setConfirming(true))}
                 className="mt-4 h-10 w-full rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-xs font-bold text-white disabled:opacity-50"
               >
-                Confirm team
+                {offersSent ? "Fund project" : "Confirm team"}
               </button>
               <p className={`mt-2 text-[11px] leading-4 ${grayText}`}>
-                {remaining > 0
+                {offersSent
+                  ? "Offers sent. Enumerators have 48 hours to respond."
+                  : remaining > 0
                   ? `Select ${remaining} more to confirm your team. You can also go ahead with fewer.`
                   : "Your team is full. Confirm your team to send offers."}
               </p>
@@ -391,12 +508,12 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
               <button
                 type="button"
                 onClick={() => toggleSelect(viewed.id)}
-                disabled={!selected.includes(viewed.id) && full}
+                disabled={offersSent || (!selected.includes(viewed.id) && full)}
                 className={primary}
               >
                 {selected.includes(viewed.id) ? "✓ Selected" : "Select"}
               </button>
-              {selected.includes(viewed.id) ? (
+              {selected.includes(viewed.id) && !offersSent ? (
                 <button type="button" onClick={() => toggleSelect(viewed.id)} className={outline}>
                   Remove
                 </button>
@@ -413,10 +530,39 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
           onBack={() => setConfirming(false)}
           onSend={() => {
             setConfirming(false);
-            setNotice("Send offers leads to the next screen, which isn't built yet.");
+            setOffersSent(true);
+            setOffersModal(true);
           }}
         />
       ) : null}
+
+      {offersModal ? (
+        <OffersSentModal
+          onClose={() => setOffersModal(false)}
+          onFieldNotes={() => {
+            setOffersModal(false);
+            setFieldModal(true);
+          }}
+          onFund={() => {
+            setOffersModal(false);
+            setNotice(fundMessage);
+          }}
+        />
+      ) : null}
+
+      {fieldModal ? (
+        <FieldInstructionsModal
+          value={instructions}
+          onChange={setInstructions}
+          onSave={() => {
+            setFieldModal(false);
+            setToast("Field instructions saved.");
+          }}
+          onClose={() => setFieldModal(false)}
+        />
+      ) : null}
+
+      {toast ? <Toast message={toast} onDone={() => setToast("")} /> : null}
     </div>
   );
 }
