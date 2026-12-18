@@ -55,6 +55,9 @@ export function EnumeratorProfile({
   onSave,
   onClose,
   actions,
+  title = "Enumerator Profile",
+  subtitle = "Review their experience and skills before inviting them to apply.",
+  note,
 }: {
   e: Enumerator;
   invited?: string;
@@ -63,6 +66,9 @@ export function EnumeratorProfile({
   onSave?: () => void;
   onClose: () => void;
   actions?: ReactNode;
+  title?: string;
+  subtitle?: string;
+  note?: string;
 }) {
   useEffect(() => {
     const esc = (ev: KeyboardEvent) => {
@@ -97,12 +103,17 @@ export function EnumeratorProfile({
         onClick={(ev) => ev.stopPropagation()}
         className="h-full w-[440px] overflow-y-auto bg-[color:var(--color-bg-page)] p-6"
       >
-        <div className="flex items-start gap-3">
+        <div role="heading" aria-level={2} className="text-lg leading-7 font-extrabold text-[color:var(--color-text-link)]">
+          {title}
+        </div>
+        <p className={`text-xs leading-4 ${grayText}`}>{subtitle}</p>
+
+        <div className="mt-5 flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color:var(--color-control-trust)] text-sm font-bold text-white">
             {e.initials}
           </span>
           <div className="min-w-0 flex-1">
-            <div role="heading" aria-level={2} className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
+            <div role="heading" aria-level={3} className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
               {e.name}
             </div>
             <p className={`text-xs leading-4 ${grayText}`}>
@@ -122,6 +133,13 @@ export function EnumeratorProfile({
             </div>
           ))}
         </div>
+
+        {note ? (
+          <section className="mt-5">
+            <div className={heading}>Their note</div>
+            <p className={`mt-1 text-xs leading-5 ${grayText}`}>“{note}”</p>
+          </section>
+        ) : null}
 
         <section className="mt-5">
           <div className={heading}>About</div>
@@ -211,7 +229,7 @@ export function EnumeratorProfile({
                 Message
               </button>
               <button type="button" onClick={onSave} aria-pressed={saved} className={outline}>
-                {saved ? "★ Saved" : "☆ Save"}
+                {saved ? "★ Saved" : "☆ Save enumerator"}
               </button>
               {invited ? (
                 <span className="h-9 content-center rounded-md bg-[#e3f2ff] px-3 text-xs leading-9 font-semibold text-[#1d5fbf]">Invited · waiting</span>

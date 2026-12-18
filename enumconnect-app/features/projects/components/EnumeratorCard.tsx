@@ -38,10 +38,12 @@ export function EnumeratorCard({
         <p className="mt-1 text-xs leading-4 text-[color:var(--color-text-body)]">
           {e.rating !== null ? (
             <>
-              <span className="text-[color:var(--color-amber)]">★</span> {e.rating} ({e.ratingCount} ratings) · {e.projects} projects completed · {e.onTime}% on time
+              <span className="text-[color:var(--color-amber)]">★</span> {e.rating} ({e.projects} projects) · {e.onTime}% on time
             </>
           ) : (
-            "No ratings yet"
+            e.projects > 0
+  ? `★ No ratings yet (${e.projects} projects) · ${e.onTime}% on time`
+  : "☆ New"
           )}
         </p>
         {e.similarDone > 0 ? (
@@ -77,7 +79,7 @@ export function EnumeratorCard({
         </div>
         {invited ? <span className={`text-[11px] leading-4 ${grayText}`}>{invited}</span> : null}
         <button type="button" onClick={onSave} aria-pressed={saved} className={link}>
-          {saved ? "★ Saved" : "☆ Save"}
+          {saved ? "★ Saved" : "☆ Save enumerator"}
           {saved && e.savedNote ? ` · ${e.savedNote}` : ""}
         </button>
       </div>
