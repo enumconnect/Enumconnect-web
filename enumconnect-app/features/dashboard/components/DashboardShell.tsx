@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { getFirstName, getInitials } from "@/features/dashboard/lib/name";
+import { NotificationsPanel } from "@/features/messages/components/NotificationsPanel";
 
 const nav = [
   { label: "Dashboard", href: "/researcher/dashboard" },
@@ -42,6 +43,9 @@ export function DashboardShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [localHasNotif, setLocalHasNotif] = useState(hasNotifications);
+  const bellRef = useRef<HTMLDivElement>(null);
   const firstName = getFirstName(fullName); // "Chiamaka"
   const initials = getInitials(fullName); // "CO"
 
@@ -124,20 +128,29 @@ export function DashboardShell({
           </nav>
 
           <div className="flex items-center gap-3 sm:gap-4">
-            <button
-              type="button"
-              aria-label={
-                hasNotifications
-                  ? "Notifications, you have new ones"
-                  : "Notifications"
-              }
-              className="relative text-[#424242] hover:text-[#000080]"
-            >
-              <Bell size={22} strokeWidth={1.8} />
-              {hasNotifications && (
-                <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#E5484D]" />
+            <div ref={bellRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotifOpen((v) => !v);
+                  setLocalHasNotif(false);
+                }}
+                aria-label={
+                  localHasNotif
+                    ? "Notifications, you have new ones"
+                    : "Notifications"
+                }
+                className="relative text-[#424242] hover:text-[#000080]"
+              >
+                <Bell size={22} strokeWidth={1.8} />
+                {localHasNotif && (
+                  <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-[#E5484D]" />
+                )}
+              </button>
+              {notifOpen && (
+                <NotificationsPanel onClose={() => setNotifOpen(false)} />
               )}
-            </button>
+            </div>
 
             <div ref={menuRef} className="relative">
               <button

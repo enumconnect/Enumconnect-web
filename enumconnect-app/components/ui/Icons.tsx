@@ -353,3 +353,111 @@ export function OpenIcon({ size = 14, className = "" }: IconProps) {
     </svg>
   );
 }
+
+/** ✉ Envelope — for Messages empty state */
+export function EnvelopeIcon({ size = 24, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported envelope icon path */}
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="M2 7l10 7 10-7" />
+    </svg>
+  );
+}
+
+/** 🔍 Search — for search inputs */
+export function SearchIcon({ size = 16, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported search icon path */}
+      <circle cx="8.5" cy="8.5" r="5.5" />
+      <path d="M13 13l4 4" />
+    </svg>
+  );
+}
+
+/** → Arrow right / invite sent — for notification "Invites sent" */
+export function ArrowRightIcon({ size = 16, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported arrow-right icon path */}
+      <path d="M4 10h12M12 5l5 5-5 5" />
+    </svg>
+  );
+}
+
+/** ✕ Circle X — for notification "Invite declined" */
+export function CircleXIcon({ size = 16, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported circle-x icon path */}
+      <circle cx="10" cy="10" r="8" />
+      <path d="M7 7l6 6M13 7l-6 6" />
+    </svg>
+  );
+}
+
+/** ☰ Hamburger / list — for notification "Project posted" fallback */
+export function BulletListIcon({ size = 16, className = "" }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`shrink-0 ${className}`}
+    >
+      {/* TODO: replace with Figma-exported bullet-list icon path */}
+      <path d="M4 5h12M4 10h12M4 15h12" />
+    </svg>
+  );
+}

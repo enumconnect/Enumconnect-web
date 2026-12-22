@@ -571,13 +571,13 @@ export function FieldworkMonitoring({
     if (activeTab === "progress") {
       return (
         <div className="flex shrink-0 flex-wrap gap-2">
-          <button
-            type="button"
+          <Link
+            href={routes.messages}
             className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-[13px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"
           >
             <MessageIcon size={14} />
             Message team
-          </button>
+          </Link>
           <button
             type="button"
             className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-[13px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"
@@ -591,13 +591,13 @@ export function FieldworkMonitoring({
     if (activeTab === "review") {
       return (
         <div className="flex shrink-0 flex-wrap gap-2">
-          <button
-            type="button"
+          <Link
+            href={routes.messages}
             className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-[13px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"
           >
             <MessageIcon size={14} />
             Message team
-          </button>
+          </Link>
           <button
             type="button"
             className="inline-flex h-9 items-center gap-2 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-[13px] font-bold text-[color:var(--color-primary)] hover:bg-[color:var(--color-bg-selected)]"

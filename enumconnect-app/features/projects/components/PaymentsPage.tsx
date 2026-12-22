@@ -216,12 +216,12 @@ function FinanceSummary({
           >
             View receipt
           </button>
-          <button
-            type="button"
+          <a
+            href="/researcher/help/report"
             className="text-[13px] font-bold text-[color:var(--color-primary)] hover:underline"
           >
             Report a problem
-          </button>
+          </a>
         </div>
       </div>
 
