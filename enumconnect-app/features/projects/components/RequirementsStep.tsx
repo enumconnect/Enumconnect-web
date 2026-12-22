@@ -88,7 +88,7 @@ export function RequirementsStep({
   return (
     <div className="mt-6 flex flex-col gap-8">
       <Group title="Project Date">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <InputField
             label="Start Date"
             type="date"
@@ -110,7 +110,7 @@ export function RequirementsStep({
       </Group>
 
       <Group title="Collection Method">
-        <div role="radiogroup" aria-label="Collection Method" className="grid grid-cols-4 gap-3">
+        <div role="radiogroup" aria-label="Collection Method" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {METHODS.map((m) => {
             const on = value.method === m.value;
             return (
@@ -166,7 +166,7 @@ export function RequirementsStep({
           </div>
           <Note error={err("languages")} hint="Choose the languages enumerators should speak or understand." />
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField
             label="Minimum Education"
             value={value.education}

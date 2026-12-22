@@ -59,9 +59,9 @@ export function SavedScreen({ empty = false }: { empty?: boolean }) {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-6 pt-8 pb-16">
-      <div className="flex items-start justify-between gap-6">
-        <div>
-          <div role="heading" aria-level={1} className="text-[32px] leading-10 font-extrabold text-[color:var(--color-text-primary)]">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="min-w-0">
+          <div role="heading" aria-level={1} className="text-[clamp(26px,7vw,32px)] leading-tight font-extrabold text-[color:var(--color-text-primary)]">
             Saved Enumerators
           </div>
           <p className={`mt-1 text-sm leading-5 ${grayText}`}>View and manage enumerators you&apos;ve saved across projects.</p>
@@ -69,7 +69,7 @@ export function SavedScreen({ empty = false }: { empty?: boolean }) {
         {nothing ? null : (
           <Link
             href={findHref}
-            className="inline-flex h-10 shrink-0 items-center rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]"
+            className="inline-flex h-10 shrink-0 items-center self-start rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]"
           >
             Find enumerators
           </Link>
@@ -100,7 +100,7 @@ export function SavedScreen({ empty = false }: { empty?: boolean }) {
             </a>
           </div>
 
-          <section id="teams" className="mt-5 grid grid-cols-2 gap-6">
+          <section id="teams" className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
             {teams.map((t) => (
               <div key={t.id} className={`${card} p-5`}>
                 <div className="flex items-center justify-between">
@@ -125,11 +125,11 @@ export function SavedScreen({ empty = false }: { empty?: boolean }) {
                 <p className={`mt-2 text-[11px] leading-4 ${grayText}`}>
                   Last project: {t.last} · Team rating <span className="text-[color:var(--color-amber)]">★</span> {t.rating}
                 </p>
-                <div className="mt-4 flex items-center gap-3">
-                  <button type="button" className={primarySm}>
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                  <button type="button" className={`${primarySm} w-full sm:w-auto`}>
                     Invite team to a project
                   </button>
-                  <button type="button" className={outlineSm}>
+                  <button type="button" className={`${outlineSm} w-full sm:w-auto`}>
                     Repeat last project
                   </button>
                 </div>
@@ -146,7 +146,7 @@ export function SavedScreen({ empty = false }: { empty?: boolean }) {
                 No saved enumerators yet. Tap Save on an enumerator to keep them here.
               </div>
             ) : (
-              <ul className="mt-3 grid grid-cols-3 gap-4">
+              <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {people.map((p) => (
                   <li key={p.id} className={`${card} p-4`}>
                     <div className="flex items-start gap-3">

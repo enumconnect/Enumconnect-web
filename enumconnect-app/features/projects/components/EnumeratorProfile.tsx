@@ -101,7 +101,7 @@ export function EnumeratorProfile({
         aria-modal="true"
         aria-label={`${e.name} profile`}
         onClick={(ev) => ev.stopPropagation()}
-        className="h-full w-[440px] overflow-y-auto bg-[color:var(--color-bg-page)] p-6"
+        className="h-full w-full max-w-[440px] overflow-y-auto bg-[color:var(--color-bg-page)] p-4 sm:p-6"
       >
         <div role="heading" aria-level={2} className="text-lg leading-7 font-extrabold text-[color:var(--color-text-link)]">
           {title}

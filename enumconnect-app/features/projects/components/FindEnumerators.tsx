@@ -103,26 +103,26 @@ export function FindEnumerators() {
         </Icon>
         {PROJECT.title}
       </Link>
-      <div className="mt-2 flex items-start justify-between gap-6">
-        <div>
-          <div role="heading" aria-level={1} className="text-[32px] leading-10 font-extrabold text-[color:var(--color-text-link)]">
-            Find Verified Enumerators
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="min-w-0">
+          <div role="heading" aria-level={1} className="text-[clamp(26px,7vw,32px)] leading-tight font-extrabold text-[color:var(--color-text-link)]">
+            Find enumerators
           </div>
           <p className={`mt-1 text-sm leading-5 ${grayText}`}>
             Filter field data collectors by project location and skills.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <Link href="/researcher/projects/saved" className={headerBtn}>
-            Saved ({savedCount})
-          </Link>
-          <Link href={`/researcher/projects/${params.id}/applicants`} className={headerBtn}>
-            See applicants (7)
-          </Link>
-        </div>
+      <div className="flex flex-wrap items-center gap-3 self-start">
+        <Link href="/researcher/projects/saved" className={headerBtn}>
+          Saved ({savedCount})
+        </Link>
+        <Link href={`/researcher/projects/${params.id}/applicants`} className={headerBtn}>
+          See applicants (7)
+        </Link>
+      </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-[256px_1fr] items-start gap-6">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[256px_minmax(0,1fr)]">
         <aside className={`${card} flex flex-col gap-5 p-5`}>
           <div className="flex items-center justify-between">
             <span className="text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">Filters</span>
@@ -154,7 +154,7 @@ export function FindEnumerators() {
           <SelectBox label="Availability" value={filters.available} onChange={(available) => set({ available })} options={[PROJECT.dates]} placeholder="Any time" />
         </aside>
 
-        <section>
+        <section className="min-w-0">
           <div className="flex items-center justify-between gap-4">
             <div role="heading" aria-level={2} className="text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">
               {list.length} enumerator{list.length === 1 ? "" : "s"} match{list.length === 1 ? "es" : ""}

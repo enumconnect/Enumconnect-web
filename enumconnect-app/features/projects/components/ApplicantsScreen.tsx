@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ApplicantCard } from "@/features/projects/components/ApplicantCard";
 import { EnumeratorProfile } from "@/features/projects/components/EnumeratorProfile";
@@ -54,13 +54,13 @@ function ConfirmTeamModal({
 }) {
   const cost = projectCost(team.length, PAY);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[#00003d]/55" onClick={onBack}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#00003d]/55 p-4" onClick={onBack}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-team-title"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-[440px] overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-[440px] overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -119,7 +119,7 @@ function ConfirmTeamModal({
           </ol>
         </div>
 
-        <div className="mt-5 flex items-center justify-end gap-4">
+        <div className="mt-5 flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
           <button type="button" onClick={onBack} className="text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
             Back to applicants
           </button>
@@ -134,13 +134,13 @@ function ConfirmTeamModal({
 
 function OffersSentModal({ onFieldNotes, onFund, onClose }: { onFieldNotes: () => void; onFund: () => void; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[#00003d]/55" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#00003d]/55 p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="offers-sent-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-[400px] rounded-xl bg-white p-6 shadow-xl"
+        className="w-full max-w-[400px] rounded-xl bg-white p-4 shadow-xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -153,11 +153,11 @@ function OffersSentModal({ onFieldNotes, onFund, onClose }: { onFieldNotes: () =
             ×
           </button>
         </div>
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <button type="button" onClick={onFieldNotes} className={outline}>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
+          <button type="button" onClick={onFieldNotes} className={`${outline} w-full sm:w-auto`}>
             Add field instructions
           </button>
-          <button type="button" autoFocus onClick={onFund} className={primary}>
+          <button type="button" autoFocus onClick={onFund} className={`${primary} w-full sm:w-auto`}>
             Fund project
           </button>
         </div>
@@ -173,18 +173,18 @@ function FieldInstructionsModal({
   onClose,
 }: {
   value: string;
-  onChange: (v: string) => void;
+  onChange: (value: string) => void;
   onSave: () => void;
   onClose: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[#00003d]/55" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-[#00003d]/55 p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="field-instructions-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-[440px] rounded-xl bg-white p-6 shadow-xl"
+        className="w-full max-w-[440px] rounded-xl bg-white p-4 shadow-xl sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -220,6 +220,7 @@ function FieldInstructionsModal({
 export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
   const people = empty ? [] : APPLICANTS;
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>("applicants");
   const [lga, setLga] = useState("");
   const [language, setLanguage] = useState("");
@@ -230,7 +231,6 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
   const [showAll, setShowAll] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [notice, setNotice] = useState("");
   const [offersSent, setOffersSent] = useState(false);
   const [offersModal, setOffersModal] = useState(false);
   const [fieldModal, setFieldModal] = useState(false);
@@ -267,7 +267,7 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
     }
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : s.length < SLOTS ? [...s, id] : s));
   };
-  const fundMessage = "Funding is the next screen (07 · Fund the project), which isn't built yet.";
+  const fundHref = `/researcher/projects/${params.id}/fund`;
   const total = projectCost(team.length, PAY).total;
   const toggleShortlist = (id: string) =>
     setShortlist((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -305,13 +305,13 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
               Pay {formatNaira(total)} so your team can start on {startLabel(PROJECT.dates)}. Enumerators are only paid after you approve their work.
             </p>
           </div>
-          <button type="button" onClick={() => setNotice(fundMessage)} className="h-9 shrink-0 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-xs font-bold text-white">
+          <button type="button" onClick={() => router.push(fundHref)} className="h-9 shrink-0 rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-4 text-xs font-bold text-white">
             Fund project
           </button>
         </div>
       ) : null}
 
-      <div role="tablist" className="mt-4 flex gap-6 border-b border-[color:var(--color-border)]">
+      <div role="tablist" className="mt-4 flex gap-6 overflow-x-auto border-b border-[color:var(--color-border)]">
         {tabs.map(([id, label]) => (
           <button
             key={id}
@@ -319,7 +319,7 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`-mb-px border-b-2 pb-3 text-xs leading-4 font-bold ${
+            className={`-mb-px shrink-0 border-b-2 pb-3 text-xs leading-4 font-bold ${
               tab === id
                 ? "border-[color:var(--color-text-link)] text-[color:var(--color-text-link)]"
                 : "border-transparent text-[color:var(--color-text-body)]"
@@ -330,8 +330,8 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
         ))}
       </div>
 
-      <div className="mt-6 grid grid-cols-[1fr_320px] items-start gap-6">
-        <div>
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
           {tab === "details" || tab === "messages" ? (
             <div className="rounded-xl border border-dashed border-[color:var(--color-border-default)] p-10 text-center text-sm text-[color:var(--color-text-secondary)]">
               {tab === "details" ? "Project Details" : "Messages"} will be built from its own design.
@@ -429,7 +429,7 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
           )}
         </div>
 
-        <aside className="flex flex-col gap-4">
+        <aside className="flex min-w-0 flex-col gap-4">
           {people.length > 0 ? (
             <div className={`${card} p-5`}>
               <div className="flex items-center justify-between">
@@ -467,7 +467,7 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
               <button
                 type="button"
                 disabled={team.length === 0}
-                onClick={() => (offersSent ? setNotice(fundMessage) : setConfirming(true))}
+                onClick={() => (offersSent ? router.push(fundHref) : setConfirming(true))}
                 className="mt-4 h-10 w-full rounded-[var(--radius-md)] bg-[color:var(--color-primary)] text-xs font-bold text-white disabled:opacity-50"
               >
                 {offersSent ? "Fund project" : "Confirm team"}
@@ -476,14 +476,9 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
                 {offersSent
                   ? "Offers sent. Enumerators have 48 hours to respond."
                   : remaining > 0
-                  ? `Select ${remaining} more to confirm your team. You can also go ahead with fewer.`
-                  : "Your team is full. Confirm your team to send offers."}
+                    ? `Select ${remaining} more to confirm your team. You can also go ahead with fewer.`
+                    : "Your team is full. Confirm your team to send offers."}
               </p>
-              {notice ? (
-                <p role="status" className="mt-2 rounded-[var(--radius-md)] bg-[color:var(--color-banner-bg)] px-3 py-2 text-[11px] leading-4 font-bold text-[color:var(--color-banner-text)]">
-                  {notice}
-                </p>
-              ) : null}
             </div>
           ) : null}
           <HowRatings />
@@ -545,7 +540,7 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
           }}
           onFund={() => {
             setOffersModal(false);
-            setNotice(fundMessage);
+            router.push(fundHref);
           }}
         />
       ) : null}
