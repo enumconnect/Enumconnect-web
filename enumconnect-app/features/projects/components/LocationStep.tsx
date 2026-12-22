@@ -130,7 +130,7 @@ export function LocationStep({
   return (
     <div className="mt-6 flex flex-col gap-8">
       <Group title="Where">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField
             label="State"
             placeholder="Select a state"
@@ -153,7 +153,7 @@ export function LocationStep({
       </Group>
 
       <Group title="People">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <InputField
             label="Respondents"
             placeholder="e.g., Household heads aged 18 and over"

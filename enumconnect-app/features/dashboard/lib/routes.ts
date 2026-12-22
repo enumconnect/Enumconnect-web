@@ -16,6 +16,7 @@ export const routes = {
     `/researcher/projects/${projectId}/enumerators/${enumeratorId}/review`,
   rateTeam: (projectId: string) => `/researcher/projects/${projectId}/rate-team`,
   projectComplete: (projectId: string) => `/researcher/projects/${projectId}/complete`,
+researcher_messages
   reportProblem: "/researcher/help/report",
 
   // Message thread routes
@@ -25,3 +26,6 @@ export const routes = {
   disputePage: (projectId: string, householdId: string) =>
     `/researcher/projects/${projectId}/dispute/${householdId}`,
 } as const;
+
+} as const;
+ main

@@ -115,12 +115,14 @@ export function QuestionnaireStep({
 
   const qCount = sections.reduce((n, s) => n + s.questions.length, 0);
   const modeBad = !!err("mode");
-  let running = 0;
+  const sectionStarts = sections.map((_, sectionIndex) =>
+    sections.slice(0, sectionIndex).reduce((total, section) => total + section.questions.length, 0),
+  );
 
   return (
     <div className="mt-6 flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <div role="radiogroup" aria-label="How to add questions" className="grid grid-cols-2 gap-4">
+        <div role="radiogroup" aria-label="How to add questions" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className={cardCls(questionMode === "build", modeBad)}>
             <label className="flex cursor-pointer items-center gap-2 text-xs leading-4 font-bold text-[color:var(--color-text-primary)]">
               <input
@@ -189,9 +191,8 @@ export function QuestionnaireStep({
 
       {questionMode === "build" ? (
         <div className="flex flex-col gap-4">
-          {sections.map((s) => {
-            const start = running;
-            running += s.questions.length;
+          {sections.map((s, sectionIndex) => {
+            const start = sectionStarts[sectionIndex];
             return (
               <section key={s.id} className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-4">
@@ -214,7 +215,7 @@ export function QuestionnaireStep({
                       <li key={q.id}>
                         {open ? (
                           <div className="flex flex-col gap-4 rounded-[var(--radius-md)] border border-[color:var(--color-primary)] p-4">
-                            <div className="grid grid-cols-[1fr_200px] gap-4">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
                               <label className="flex flex-col gap-2">
                                 <span className="text-xs leading-4 font-bold text-[color:var(--color-text-primary)]">
                                   Question {start + i + 1}

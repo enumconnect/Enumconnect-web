@@ -7,6 +7,7 @@ import { getNigerianLgas, nigerianStates } from "@/features/auth/lib/nigerianLoc
 import { EnumeratorCard } from "@/features/projects/components/EnumeratorCard";
 import { EnumeratorProfile } from "@/features/projects/components/EnumeratorProfile";
 import { LgaFilter } from "@/features/projects/components/LgaFilter";
+import { Toast } from "@/features/projects/components/Toast";
 import { Icon, SelectBox, card, grayText, labelCls } from "@/features/projects/components/WizardParts";
 import { ENUMERATORS, LANGUAGE_OPTIONS, PROJECT, TYPE_OPTIONS } from "@/features/projects/data/enumerators";
 import {
@@ -29,6 +30,9 @@ const DEFAULT: Filters = {
   experience: "",
   available: PROJECT.dates,
 };
+
+const headerBtn =
+  "inline-flex h-9 items-center rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]";
 
 const toggleIn = (arr: string[], v: string) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
@@ -71,6 +75,7 @@ export function FindEnumerators() {
     Object.fromEntries(ENUMERATORS.map((e) => [e.id, !!e.saved])),
   );
   const [viewing, setViewing] = useState<string | null>(null);
+  const [toast, setToast] = useState("");
 
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   const list = sortList(
@@ -78,10 +83,17 @@ export function FindEnumerators() {
     sort,
   );
   const counts = lgaCounts(ENUMERATORS, filters);
-  const invite = (id: string) => setInvited((m) => ({ ...m, [id]: "Invited just now" }));
-  const save = (id: string) => setSaved((m) => ({ ...m, [id]: !m[id] }));
+  const invite = (id: string) => {
+    setInvited((m) => ({ ...m, [id]: "Invited just now" }));
+    setToast("Invitation sent. They will get a message to apply.");
+  };
+  const save = (id: string) => {
+    if (!saved[id]) setToast("Enumerator saved. Find them in Saved.");
+    setSaved((m) => ({ ...m, [id]: !m[id] }));
+  };
   const profile = ENUMERATORS.find((e) => e.id === viewing);
-const params = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const savedCount = Object.values(saved).filter(Boolean).length;
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-6 pt-8 pb-16">
@@ -91,24 +103,26 @@ const params = useParams<{ id: string }>();
         </Icon>
         {PROJECT.title}
       </Link>
-      <div className="mt-2 flex items-start justify-between gap-6">
-        <div>
-          <div role="heading" aria-level={1} className="text-[32px] leading-10 font-extrabold text-[color:var(--color-text-link)]">
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="min-w-0">
+          <div role="heading" aria-level={1} className="text-[clamp(26px,7vw,32px)] leading-tight font-extrabold text-[color:var(--color-text-link)]">
             Find enumerators
           </div>
           <p className={`mt-1 text-sm leading-5 ${grayText}`}>
-            Verified enumerators who match your project. Invite the ones you like to apply.
+            Filter field data collectors by project location and skills.
           </p>
         </div>
-        <Link
-  href={`/researcher/projects/${params.id}/applicants`}
-  className="inline-flex h-9 shrink-0 items-center rounded-[var(--radius-md)] border border-[color:var(--color-primary)] px-4 text-xs font-bold text-[color:var(--color-primary)]"
->
-  See applicants (7)
-</Link>
+      <div className="flex flex-wrap items-center gap-3 self-start">
+        <Link href="/researcher/projects/saved" className={headerBtn}>
+          Saved ({savedCount})
+        </Link>
+        <Link href={`/researcher/projects/${params.id}/applicants`} className={headerBtn}>
+          See applicants (7)
+        </Link>
+      </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-[256px_1fr] items-start gap-6">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[256px_minmax(0,1fr)]">
         <aside className={`${card} flex flex-col gap-5 p-5`}>
           <div className="flex items-center justify-between">
             <span className="text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">Filters</span>
@@ -137,10 +151,10 @@ const params = useParams<{ id: string }>();
           <Checks title="Languages" options={LANGUAGE_OPTIONS} value={filters.languages} onChange={(languages) => set({ languages })} />
           <Checks title="Fieldwork type" options={TYPE_OPTIONS} value={filters.types} onChange={(types) => set({ types })} />
           <SelectBox label="Experience" value={filters.experience} onChange={(experience) => set({ experience })} options={EXPERIENCE_OPTIONS} placeholder="Any" />
-          <SelectBox label="Available" value={filters.available} onChange={(available) => set({ available })} options={[PROJECT.dates]} placeholder="Any time" />
+          <SelectBox label="Availability" value={filters.available} onChange={(available) => set({ available })} options={[PROJECT.dates]} placeholder="Any time" />
         </aside>
 
-        <section>
+        <section className="min-w-0">
           <div className="flex items-center justify-between gap-4">
             <div role="heading" aria-level={2} className="text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">
               {list.length} enumerator{list.length === 1 ? "" : "s"} match{list.length === 1 ? "es" : ""}
@@ -183,10 +197,12 @@ const params = useParams<{ id: string }>();
           )}
 
           <div className="mt-4 rounded-[var(--radius-md)] bg-[#e3f2ff] px-4 py-3 text-xs leading-4 font-semibold text-[#1d5fbf]">
-            Inviting is free. Enumerators decide whether to apply, and you still choose your team from the applicants. ID documents and phone numbers are never shown here.
+            Matched by project requirements and enumerator profiles.
           </div>
         </section>
       </div>
+
+      {toast ? <Toast message={toast} onDone={() => setToast("")} /> : null}
 
       {profile ? (
         <EnumeratorProfile

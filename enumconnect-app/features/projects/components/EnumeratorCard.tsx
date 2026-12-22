@@ -22,7 +22,7 @@ export function EnumeratorCard({
   const type = PROJECT.type.toLowerCase();
   const place = `${e.lga}, ${e.state}${e.distanceKm !== undefined ? ` (${e.distanceKm} km)` : ""}`;
   return (
-    <li className="flex gap-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg-surface)] p-4">
+    <li className="flex flex-wrap gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg-surface)] p-4 sm:gap-4">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color:var(--color-control-trust)] text-sm font-bold text-white">
         {e.initials}
       </span>
@@ -38,10 +38,12 @@ export function EnumeratorCard({
         <p className="mt-1 text-xs leading-4 text-[color:var(--color-text-body)]">
           {e.rating !== null ? (
             <>
-              <span className="text-[color:var(--color-amber)]">★</span> {e.rating} ({e.ratingCount} ratings) · {e.projects} projects completed · {e.onTime}% on time
+              <span className="text-[color:var(--color-amber)]">★</span> {e.rating} ({e.projects} projects) · {e.onTime}% on time
             </>
           ) : (
-            "No ratings yet"
+            e.projects > 0
+  ? `★ No ratings yet (${e.projects} projects) · ${e.onTime}% on time`
+  : "☆ New"
           )}
         </p>
         {e.similarDone > 0 ? (
@@ -58,13 +60,13 @@ export function EnumeratorCard({
           ))}
         </div>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        <div className="flex items-center gap-3">
+      <div className="flex w-full flex-row flex-wrap items-center justify-between gap-2 lg:w-auto lg:flex-col lg:items-end">
+        <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={onView} className={link}>
             View profile
           </button>
           {invited ? (
-            <span className={`${chip} bg-[#e3f2ff] text-[#1d5fbf]`}>Invited · waiting</span>
+            <span className={`${chip} bg-[#e3f2ff] text-[#1d5fbf]`}>{invited === "Invited just now" ? "Invited" : "Invited · waiting"}</span>
           ) : (
             <button
               type="button"
@@ -75,9 +77,9 @@ export function EnumeratorCard({
             </button>
           )}
         </div>
-        {invited ? <span className={`text-[11px] leading-4 ${grayText}`}>{invited}</span> : null}
+        {invited && invited !== "Invited just now" ? <span className={`text-[11px] leading-4 ${grayText}`}>{invited}</span> : null}
         <button type="button" onClick={onSave} aria-pressed={saved} className={link}>
-          {saved ? "★ Saved" : "☆ Save"}
+          {saved ? "★ Saved" : "☆ Save enumerator"}
           {saved && e.savedNote ? ` · ${e.savedNote}` : ""}
         </button>
       </div>
