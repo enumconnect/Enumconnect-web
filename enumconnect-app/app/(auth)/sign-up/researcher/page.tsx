@@ -18,13 +18,14 @@ export default function ResearcherSignUp() {
       points={["Verified enumerators near your sites", "Clear costs before you pay", "Review every response before payout"]}
       photo="/researcher-photo.png"
       card={<StatCard />}
+      showMobileHero
       topRight={
         <>
           Already have an account? <Link href="/login" className={link}>Log in</Link>
         </>
       }
     >
-      <div className="pt-[112px] pb-12">
+      <div className="pt-[112px] pb-12 max-[900px]:pt-10">
         <RoleTabs labels={["I'm a Researcher", "I'm an Enumerator"]} activeIndex={0} />
         <div className="mt-[35px]">
           <div role="heading" aria-level={1} className="text-2xl leading-[33px] font-extrabold text-[color:var(--color-text-link)]">

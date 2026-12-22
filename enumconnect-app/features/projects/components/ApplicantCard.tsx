@@ -37,27 +37,29 @@ export function ApplicantCard({
         selected ? "border-[color:var(--color-control-trust)]" : "border-[color:var(--color-border)]"
       }`}
     >
-      <div className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color:var(--color-control-trust)] text-sm font-bold text-white">
-          {a.initials}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1 text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">
-            {a.name}
-            <span className="text-[color:var(--color-control-trust)]" aria-label="Verified">
-              ✓
-            </span>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 items-center gap-3 lg:flex-1">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color:var(--color-control-trust)] text-sm font-bold text-white">
+            {a.initials}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1 text-sm leading-5 font-bold text-[color:var(--color-text-primary)]">
+              {a.name}
+              <span className="text-[color:var(--color-control-trust)]" aria-label="Verified">
+                ✓
+              </span>
+            </div>
+            <p className={`text-xs leading-4 ${grayText}`}>
+              {a.lga} LGA · {a.languages.join(", ")}
+            </p>
           </div>
-          <p className={`text-xs leading-4 ${grayText}`}>
-            {a.lga} LGA · {a.languages.join(", ")}
-          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-3">
           {isNew ? <Stat value="New" label="No ratings yet" /> : <Stat value={`★ ${a.rating}`} label="Rating" />}
           <Stat value={String(a.projects)} label="Projects" />
           <Stat value={a.completion !== null ? `${a.completion}%` : "–"} label="Completion" />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onShortlist}

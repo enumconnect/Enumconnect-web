@@ -67,7 +67,7 @@ export function LgaFilter({
         </Icon>
       </button>
       {open ? (
-        <div className="absolute top-full left-0 z-30 mt-1 w-[300px] rounded-xl border border-[color:var(--color-border-default)] bg-[color:var(--color-bg-surface)] p-3 shadow-lg">
+        <div className="absolute top-full left-0 z-30 mt-1 w-full max-w-[300px] rounded-xl border border-[color:var(--color-border-default)] bg-[color:var(--color-bg-surface)] p-3 shadow-lg">
           <input
             aria-label={`Search LGAs in ${state}`}
             value={query}

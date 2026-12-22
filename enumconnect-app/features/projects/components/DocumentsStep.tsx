@@ -359,19 +359,19 @@ export function DocumentsStep({
       </div>
 
       {removing ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40" onClick={() => setRemoving(null)}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setRemoving(null)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="remove-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-[360px] rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-[360px] rounded-xl bg-white p-5 shadow-xl sm:p-6"
           >
             <div id="remove-title" className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
               Remove {removing.title}?
             </div>
             <p className={`mt-1 text-xs leading-4 ${gray}`}>You&rsquo;ll need to upload it again before submitting.</p>
-            <div className="mt-5 flex items-center justify-end gap-3">
+            <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 onClick={() => setRemoving(null)}

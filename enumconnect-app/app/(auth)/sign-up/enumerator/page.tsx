@@ -8,13 +8,14 @@ const link = "font-bold text-[color:var(--color-text-link)]";
 export default function EnumeratorSignUp() {
   return (
     <AuthShell
+      showMobileHero
       topRight={
         <>
           Already have an account? <Link href="/login" className={link}>Log in</Link>
         </>
       }
     >
-      <div className="pt-[112px] pb-12">
+      <div className="pt-[112px] pb-12 max-[900px]:pt-10">
         <RoleTabs labels={["I'm a Researcher", "I'm an Enumerator"]} activeIndex={1} />
         <div className="mt-[35px]">
           <div role="heading" aria-level={1} className="text-2xl leading-[33px] font-extrabold text-[color:var(--color-text-link)]">

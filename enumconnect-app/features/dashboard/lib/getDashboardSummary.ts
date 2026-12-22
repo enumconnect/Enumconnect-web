@@ -32,7 +32,7 @@ export async function getDashboardSummary(): Promise<DashboardSummary> {
         title: "3 new applications",
         detail: "Clinic exit interviews · 7 in total · 1 from your invites",
         actionLabel: "See applicants",
-        href: "/researcher/projects/p2",
+        href: "/researcher/projects/p2/applicants",
       },
     ],
     spending: {

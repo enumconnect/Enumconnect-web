@@ -30,7 +30,6 @@ export const linkGroups = [
       ["About EnumConnect", "/#about"],
       ["Terms of service", "/terms"],
       ["Privacy policy", "/privacy"],
-      ["Data protection (NDPR)", "/privacy"],
     ],
   },
 ];
