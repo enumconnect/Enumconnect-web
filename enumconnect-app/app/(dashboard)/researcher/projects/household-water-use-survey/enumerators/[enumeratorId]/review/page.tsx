@@ -89,7 +89,8 @@ function buildStub(enumeratorId: string): EnumeratorReviewData {
         householdLabel: "Household 14",
         reply:
           'You asked Aisha about the short visit. She replied: "The respondent was in a hurry, so she answered quickly. All answers are hers."',
-        conversationHref: "#", // TODO: link route — replace with messages/conversation href
+        // Links to the Aisha B. / Household 14 conversation thread
+        conversationHref: routes.messageThread("aisha-household-14"),
       },
     ],
   };

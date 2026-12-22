@@ -3,10 +3,12 @@ export const routes = {
   profileEdit: "/researcher/profile/edit",
   profile: "/researcher/profile",
   payments: "/researcher/payments",
+  messages: "/researcher/messages",
+  help: "/researcher/help",
+  dashboard: "/researcher/dashboard",
   howItWorks: "/#how-it-works",
   researcherGuide: "/guide/researchers",
   contact: "mailto:enumconnect@gmail.com",
- Researcer_review/pay
 
   // Project-scoped routes
   projectReview: (id: string) => `/researcher/projects/${id}/review`,
@@ -14,9 +16,12 @@ export const routes = {
     `/researcher/projects/${projectId}/enumerators/${enumeratorId}/review`,
   rateTeam: (projectId: string) => `/researcher/projects/${projectId}/rate-team`,
   projectComplete: (projectId: string) => `/researcher/projects/${projectId}/complete`,
-} as const;
+  reportProblem: "/researcher/help/report",
 
-  projectReview: (id: string) => `/researcher/projects/${id}/review`,
-  main: "/dashboard",
+  // Message thread routes
+  messageThread: (threadId: string) => `/researcher/messages/${threadId}`,
+  askEnumConnect: (projectId: string, householdId: string) =>
+    `/researcher/projects/${projectId}/ask-enumconnect/${householdId}`,
+  disputePage: (projectId: string, householdId: string) =>
+    `/researcher/projects/${projectId}/dispute/${householdId}`,
 } as const;
- main
