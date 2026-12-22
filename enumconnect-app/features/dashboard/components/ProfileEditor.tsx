@@ -2,21 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, type ChangeEvent } from "react";
 import { Camera, Check, ChevronDown, Plus, X } from "lucide-react";
 import { nigerianUniversities } from "@/features/auth/data/nigerianUniversities";
 import { MeterBar } from "@/components/ui/MeterBar";
 import type { Researcher } from "../type";
-import { profileProgress } from "../lib/profile";
-import {
-  createProfileDraft,
-  createProfilePhotoPreview,
-  readProfileDraft,
-  saveProfileDraft,
-  type ResearcherProfileDraft,
-} from "../lib/profileDraft";
+import { useResearcherProfileForm } from "../hooks/useResearcherProfileForm";
 
-const levels = ["Undergraduate", "Postgraduate", "Lecturer", "Researcher", "Other"];
+const levels = [
+  "Undergraduate",
+  "Postgraduate",
+  "Lecturer",
+  "Researcher",
+  "Other",
+];
 const areas = ["Public health", "Maternal health", "Education", "Agriculture"];
 const inputClass =
   "h-11 w-full rounded-lg border border-[#D3D3D3] bg-white px-3 text-[15px] text-[#424242] outline-none focus:border-[#000080] focus:ring-1 focus:ring-[#000080]";
@@ -24,110 +23,27 @@ const inputClass =
 type Props = { researcher: Researcher };
 
 export function ProfileEditor({ researcher }: Props) {
-  const [draft, setDraft] = useState(() => createProfileDraft(researcher));
-  const [areaToAdd, setAreaToAdd] = useState("");
-  const [locationToAdd, setLocationToAdd] = useState("");
-  const [photoError, setPhotoError] = useState("");
-  const [saveError, setSaveError] = useState("");
-  const [saved, setSaved] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    let ignore = false;
-    queueMicrotask(() => {
-      if (ignore) return;
-      try {
-        const savedDraft = readProfileDraft(researcher.id);
-        if (savedDraft) setDraft(savedDraft);
-        setLoaded(true);
-      } catch (error) {
-        setSaveError(
-          error instanceof Error ? error.message : "Could not load the profile preview.",
-        );
-        setLoaded(true);
-      }
-    });
-    return () => {
-      ignore = true;
-    };
-  }, [researcher.id]);
-
-  const progress = profileProgress(draft.profile);
-
-  function updateDraft(patch: Partial<ResearcherProfileDraft>) {
-    setDraft((current) => ({ ...current, ...patch }));
-    setSaved(false);
-  }
-
-  function updateProfile<K extends keyof ResearcherProfileDraft["profile"]>(
-    key: K,
-    value: ResearcherProfileDraft["profile"][K],
-  ) {
-    setDraft((current) => ({
-      ...current,
-      profile: { ...current.profile, [key]: value },
-    }));
-    setSaved(false);
-  }
-
-  function toggleArea(area: string) {
-    updateDraft({
-      researchAreas: draft.researchAreas.includes(area)
-        ? draft.researchAreas.filter((item) => item !== area)
-        : [...draft.researchAreas, area],
-    });
-  }
-
-  function addArea() {
-    const area = areaToAdd.trim();
-    if (!area || draft.researchAreas.includes(area)) return;
-    updateDraft({ researchAreas: [...draft.researchAreas, area] });
-    setAreaToAdd("");
-  }
-
-  function addLocation() {
-    const location = locationToAdd.trim();
-    if (!location || draft.fieldworkLocations.includes(location)) return;
-    updateDraft({ fieldworkLocations: [...draft.fieldworkLocations, location] });
-    setLocationToAdd("");
-  }
-
-  function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
-    setPhotoError("");
-    const file = event.currentTarget.files?.[0];
-    if (!file) return;
-    if (!["image/jpeg", "image/png"].includes(file.type)) {
-      setPhotoError("Choose a JPG or PNG image.");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setPhotoError("Choose an image under 5 MB.");
-      return;
-    }
-
-    void createProfilePhotoPreview(file)
-      .then((preview) => updateProfile("photoUrl", preview))
-      .catch((error: unknown) => {
-        setPhotoError(
-          error instanceof Error
-            ? error.message
-            : "Could not read that image. Please try another file.",
-        );
-      });
-  }
-
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaveError("");
-    try {
-      saveProfileDraft(researcher.id, draft);
-      setSaved(true);
-    } catch (error) {
-      setSaveError(
-        error instanceof Error ? error.message : "Could not save the profile preview.",
-      );
-    }
-  }
+  const {
+    draft,
+    areaToAdd,
+    setAreaToAdd,
+    locationToAdd,
+    setLocationToAdd,
+    photoError,
+    saveError,
+    saved,
+    loaded,
+    saving,
+    progress,
+    updateDraft,
+    updateProfile,
+    toggleArea,
+    addArea,
+    addLocation,
+    removeLocation,
+    handlePhoto,
+    save,
+  } = useResearcherProfileForm(researcher);
 
   return (
     <>
@@ -141,7 +57,8 @@ export function ProfileEditor({ researcher }: Props) {
         Complete your profile
       </h1>
       <p className="m-0 text-[15px] text-[#575757]">
-        Enumerators see this before they apply to your projects. It only takes a few minutes.
+        Enumerators see this before they apply to your projects. It only takes a
+        few minutes.
       </p>
 
       <div className="mt-7 grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(250px,0.95fr)]">
@@ -170,14 +87,27 @@ export function ProfileEditor({ researcher }: Props) {
                   Profile photo <OptionalTag />
                 </h2>
                 <p className="mb-3 mt-1 max-w-[390px] text-[13px] leading-5 text-[#575757]">
-                  A clear photo of your face helps enumerators recognise you. JPG or PNG, up to 5 MB.
+                  A clear photo of your face helps enumerators recognise you.
+                  JPG or PNG, up to 5 MB.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <PhotoInput onChange={handlePhoto} label="Upload photo" />
-                  <PhotoInput onChange={handlePhoto} label="Take a photo" capture />
+                  <PhotoInput
+                    onChange={handlePhoto}
+                    label="Upload photo"
+                    disabled={saving}
+                  />
+                  <PhotoInput
+                    onChange={handlePhoto}
+                    label="Take a photo"
+                    capture
+                    disabled={saving}
+                  />
                 </div>
                 {photoError && (
-                  <p className="mb-0 mt-2 text-[13px] font-semibold text-[#B42318]" role="alert">
+                  <p
+                    className="mb-0 mt-2 text-[13px] font-semibold text-[#B42318]"
+                    role="alert"
+                  >
                     {photoError}
                   </p>
                 )}
@@ -195,7 +125,7 @@ export function ProfileEditor({ researcher }: Props) {
                   <input
                     className={inputClass}
                     value={draft.fullName}
-                    onChange={(event) => updateDraft({ fullName: event.target.value })}
+                    readOnly
                     required
                   />
                 </label>
@@ -203,7 +133,11 @@ export function ProfileEditor({ researcher }: Props) {
                   <label className="grid gap-1.5 text-[13px] font-semibold text-[#333]">
                     Email address
                     <span className="relative">
-                      <input className={inputClass} value={draft.email} readOnly />
+                      <input
+                        className={inputClass}
+                        value={draft.email}
+                        readOnly
+                      />
                       {researcher.emailVerified && (
                         <VerifiedTag className="absolute right-2 top-1/2 -translate-y-1/2" />
                       )}
@@ -212,7 +146,11 @@ export function ProfileEditor({ researcher }: Props) {
                   <label className="grid gap-1.5 text-[13px] font-semibold text-[#333]">
                     Phone number
                     <span className="relative">
-                      <input className={inputClass} value={draft.phone} readOnly />
+                      <input
+                        className={inputClass}
+                        value={draft.phone}
+                        readOnly
+                      />
                       {researcher.phoneVerified && (
                         <VerifiedTag className="absolute right-2 top-1/2 -translate-y-1/2" />
                       )}
@@ -223,7 +161,10 @@ export function ProfileEditor({ researcher }: Props) {
             </section>
 
             <section className="border-b border-[#ECECEC] py-6">
-              <SectionHeading title="Your research" hint="Shown on your profile and on your projects." />
+              <SectionHeading
+                title="Your research"
+                hint="Shown on your profile and on your projects."
+              />
               <div className="mt-4 grid gap-4">
                 <label className="grid gap-1.5 text-[13px] font-semibold text-[#333]">
                   Institution or organisation
@@ -231,7 +172,9 @@ export function ProfileEditor({ researcher }: Props) {
                     <select
                       className={`${inputClass} appearance-none pr-9`}
                       value={draft.institution}
-                      onChange={(event) => updateDraft({ institution: event.target.value })}
+                      onChange={(event) =>
+                        updateDraft({ institution: event.target.value })
+                      }
                     >
                       <option value="">Select your institution</option>
                       {nigerianUniversities.map((institution) => (
@@ -254,7 +197,9 @@ export function ProfileEditor({ researcher }: Props) {
                     className={inputClass}
                     placeholder="e.g. Public Health"
                     value={draft.profile.department ?? ""}
-                    onChange={(event) => updateProfile("department", event.target.value || null)}
+                    onChange={(event) =>
+                      updateProfile("department", event.target.value || null)
+                    }
                   />
                 </label>
 
@@ -340,25 +285,20 @@ export function ProfileEditor({ researcher }: Props) {
 
                 <fieldset className="grid gap-2 border-0 p-0">
                   <legend className="text-[13px] font-semibold text-[#333]">
-                    Where you run fieldwork <span className="font-normal text-[#777]">Optional</span>
+                    Where you run fieldwork{" "}
+                    <span className="font-normal text-[#777]">Optional</span>
                   </legend>
                   <div className="flex flex-wrap gap-2">
                     {draft.fieldworkLocations.map((location) => (
                       <span
-                        key={location}
+                        key={location.state}
                         className="inline-flex items-center gap-1 rounded-full border border-[#D9DEE8] px-3 py-1.5 text-[13px] text-[#424242]"
                       >
-                        {location}
+                        {location.state}
                         <button
                           type="button"
-                          aria-label={`Remove ${location}`}
-                          onClick={() =>
-                            updateDraft({
-                              fieldworkLocations: draft.fieldworkLocations.filter(
-                                (item) => item !== location,
-                              ),
-                            })
-                          }
+                          aria-label={`Remove ${location.state}`}
+                          onClick={() => removeLocation(location.state)}
                         >
                           <X size={13} />
                         </button>
@@ -368,7 +308,9 @@ export function ProfileEditor({ researcher }: Props) {
                       <input
                         className={inputClass}
                         value={locationToAdd}
-                        onChange={(event) => setLocationToAdd(event.target.value)}
+                        onChange={(event) =>
+                          setLocationToAdd(event.target.value)
+                        }
                         placeholder="Add a state"
                         aria-label="Add a fieldwork location"
                       />
@@ -406,9 +348,6 @@ export function ProfileEditor({ researcher }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECECEC] px-5 py-4 sm:px-7">
-            <p className="m-0 max-w-lg text-[12px] leading-5 text-[#68716d]">
-              Preview mode: changes are saved in this browser tab only until profile saving is connected.
-            </p>
             <div className="ml-auto flex items-center gap-4">
               <Link
                 href="/researcher/dashboard"
@@ -418,20 +357,26 @@ export function ProfileEditor({ researcher }: Props) {
               </Link>
               <button
                 type="submit"
-                disabled={!loaded}
+                disabled={!loaded || saving}
                 className="rounded-lg bg-[#000080] px-6 py-3 text-[14px] font-bold text-white hover:bg-[#17179b] disabled:opacity-50"
               >
-                Save changes
+                {saving ? "Saving..." : "Save changes"}
               </button>
             </div>
           </div>
           {saved && (
-            <p className="m-0 border-t border-[#BFE3CF] bg-[#E8F5EE] px-5 py-3 text-[13px] font-semibold text-[#1B6A40]" role="status">
-              Profile preview saved for this browser tab.
+            <p
+              className="m-0 border-t border-[#BFE3CF] bg-[#E8F5EE] px-5 py-3 text-[13px] font-semibold text-[#1B6A40]"
+              role="status"
+            >
+              Profile details saved to your account.
             </p>
           )}
           {saveError && (
-            <p className="m-0 border-t border-[#F3C4C4] bg-[#FDECEC] px-5 py-3 text-[13px] font-semibold text-[#B42318]" role="alert">
+            <p
+              className="m-0 border-t border-[#F3C4C4] bg-[#FDECEC] px-5 py-3 text-[13px] font-semibold text-[#B42318]"
+              role="alert"
+            >
               {saveError}
             </p>
           )}
@@ -447,17 +392,31 @@ export function ProfileEditor({ researcher }: Props) {
                 {progress.percent}%
               </span>
             </div>
-            <MeterBar value={progress.percent} label="Profile completeness" className="mt-3" />
+            <MeterBar
+              value={progress.percent}
+              label="Profile completeness"
+              className="mt-3"
+            />
             <p className="mb-3 mt-3 text-[12px] text-[#575757]">
               {progress.missing.length} things left to reach 100%
             </p>
             <ul className="m-0 grid list-none gap-2.5 p-0 text-[13px]">
               <ProgressRow done>Email, name and phone</ProgressRow>
-              <ProgressRow done={Boolean(draft.institution)}>Institution</ProgressRow>
-              <ProgressRow done={draft.researchAreas.length > 0}>Research area</ProgressRow>
+              <ProgressRow done={Boolean(draft.institution)}>
+                Institution
+              </ProgressRow>
+              <ProgressRow done={draft.researchAreas.length > 0}>
+                Research area
+              </ProgressRow>
               {progress.missing.map((field) => (
                 <ProgressRow key={field} done={false}>
-                  {field === "photoUrl" ? "Profile photo" : field === "shortBio" ? "Short bio" : field === "researchLevel" ? "Research level" : "Department"}
+                  {field === "photoUrl"
+                    ? "Profile photo"
+                    : field === "shortBio"
+                      ? "Short bio"
+                      : field === "researchLevel"
+                        ? "Research level"
+                        : "Department"}
                 </ProgressRow>
               ))}
             </ul>
@@ -467,7 +426,8 @@ export function ProfileEditor({ researcher }: Props) {
               Your phone and email stay private
             </h2>
             <p className="mb-0 mt-2 text-[13px] leading-5 text-[#575757]">
-              Enumerators see your name, institution, department, research areas and bio.
+              Enumerators see your name, institution, department, research areas
+              and bio.
             </p>
           </section>
         </aside>
@@ -495,7 +455,9 @@ function OptionalTag() {
 
 function VerifiedTag({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full bg-[#E3F5EB] px-2 py-1 text-[10px] font-bold text-[#1B6A40] ${className}`}>
+    <span
+      className={`inline-flex items-center gap-1 rounded-full bg-[#E3F5EB] px-2 py-1 text-[10px] font-bold text-[#1B6A40] ${className}`}
+    >
       <Check size={11} strokeWidth={3} /> Verified
     </span>
   );
@@ -505,10 +467,12 @@ function PhotoInput({
   onChange,
   label,
   capture,
+  disabled,
 }: {
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
   label: string;
   capture?: boolean;
+  disabled?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -517,7 +481,8 @@ function PhotoInput({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className={`inline-flex h-9 items-center rounded-lg border px-3 text-[12px] font-bold ${capture ? "border-[#000080] text-[#000080]" : "border-[#000080] bg-[#000080] text-white"}`}
+        disabled={disabled}
+        className={`inline-flex h-9 items-center rounded-lg border px-3 text-[12px] font-bold disabled:opacity-50 ${capture ? "border-[#000080] text-[#000080]" : "border-[#000080] bg-[#000080] text-white"}`}
       >
         {label}
       </button>
@@ -526,6 +491,7 @@ function PhotoInput({
         type="file"
         accept="image/jpeg,image/png"
         capture={capture ? "user" : undefined}
+        disabled={disabled}
         onChange={(event) => {
           onChange(event);
           event.currentTarget.value = "";
@@ -546,7 +512,9 @@ function ProgressRow({
 }) {
   return (
     <li className="flex items-center gap-2 text-[#424242]">
-      <span className={`grid h-4 w-4 place-items-center rounded-full ${done ? "bg-[#2F9D63] text-white" : "border border-[#E5A100]"}`}>
+      <span
+        className={`grid h-4 w-4 place-items-center rounded-full ${done ? "bg-[#2F9D63] text-white" : "border border-[#E5A100]"}`}
+      >
         {done && <Check size={10} strokeWidth={3} />}
       </span>
       {children}

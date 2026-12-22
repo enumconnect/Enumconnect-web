@@ -1,3 +1,7 @@
+export type ProfileLocation = {
+  state: string;
+  lgas: string[];
+};
 export type AccountStatus = "active" | "suspended";
 
 export type ProfileFields = {
@@ -15,7 +19,7 @@ export type Researcher = {
   phoneVerified: boolean;
   institution: string;
   researchAreas: string[];
-  fieldworkLocations: string[];
+  fieldworkLocations: ProfileLocation[];
   status: AccountStatus;
   emailVerified: boolean;
   hasNotifications: boolean;

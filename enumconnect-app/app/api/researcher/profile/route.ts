@@ -82,16 +82,21 @@ export async function PATCH(request: Request) {
 
   if (Object.keys(update).length > 0) {
     // Runs as the user: RLS (own row only) and column privileges both apply.
-    const { error } = await ctx.supabase
+    const { data: updated, error } = await ctx.supabase
       .from("researcher_profiles")
       .update(update)
-      .eq("user_id", ctx.user.id);
+      .eq("user_id", ctx.user.id)
+      .select("user_id")
+      .maybeSingle();
     if (error) {
       console.error("researcher profile update failed", error.code);
       if (error.code === "23514") {
         return apiError(400, "VALIDATION_ERROR", "Some fields are invalid.");
       }
       return internalError();
+    }
+    if (!updated) {
+      return notFound("Profile not found.");
     }
   }
 
