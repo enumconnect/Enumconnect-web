@@ -2,10 +2,12 @@ import { FieldworkMonitoring } from "@/features/projects/components/FieldworkMon
 import type {
   EnumeratorSubmission,
   FieldworkMonitoringProps,
+  PaymentsPageData,
   ProgressTabData,
   StepperStage,
   TeamTabData,
 } from "@/features/projects/types/fieldworkMonitoring";
+import { routes } from "@/features/dashboard/lib/routes";
 
 // TODO: connect API — when the backend is ready, replace the stub data below
 // with real fetches keyed to this project's ID, e.g.:
@@ -13,6 +15,7 @@ import type {
 //   const submissions  = await getProjectSubmissions(...);
 //   const progressData = await getProjectProgressData(...);
 //   const teamData     = await getProjectTeamData(...);
+//   const paymentsData = await getProjectPaymentsData(...);
 
 const PROJECT_SLUG = "household-water-use-survey";
 
@@ -26,48 +29,79 @@ const stepper: StepperStage[] = [
   { id: "paid-out",      label: "Paid out",      status: "upcoming" },
 ];
 
+// Submission IDs match the enumerator slug used in the review route
 const submissions: EnumeratorSubmission[] = [
-  { id: "sub-1", name: "Amina B.",   initials: "AB", lga: "Nassarawa LGA", submittedAt: "Fri 25 Nov", responsesCount: 40, flaggedCount: 0, status: "ready" },
-  { id: "sub-2", name: "Fatima S.",  initials: "FS", lga: "Tarauni LGA",   submittedAt: "Thu 21 Nov", responsesCount: 40, flaggedCount: 0, status: "ready" },
-  { id: "sub-3", name: "Zainab Y.",  initials: "ZY", lga: "Fagge LGA",     submittedAt: "Fri 20 Nov", responsesCount: 40, flaggedCount: 1, status: "ready" },
-  { id: "sub-4", name: "Chinelo O.", initials: "CO", lga: "Dala LGA",      submittedAt: "Fri 20 Nov", responsesCount: 40, flaggedCount: 1, status: "sent_back" },
-  { id: "sub-5", name: "Ibrahim M.", initials: "IM", lga: "Gwale LGA",     submittedAt: "Fri 20 Nov", responsesCount: 40, flaggedCount: 0, status: "approved" },
+  {
+    id: "aisha-b",
+    name: "Aisha B.",
+    initials: "AB",
+    lga: "Tarauni LGA",
+    submittedAt: "Fri 28 Nov",
+    responsesCount: 40,
+    flaggedCount: 0,
+    status: "ready",
+  },
+  {
+    id: "fatima-s",
+    name: "Fatima S.",
+    initials: "FS",
+    lga: "Tarauni LGA",
+    submittedAt: "Thu 27 Nov",
+    responsesCount: 40,
+    flaggedCount: 0,
+    status: "ready",
+  },
+  {
+    id: "zainab-y",
+    name: "Zainab Y.",
+    initials: "ZY",
+    lga: "Nassarawa LGA",
+    submittedAt: "Fri 28 Nov",
+    responsesCount: 40,
+    flaggedCount: 1,
+    status: "ready",
+  },
+  {
+    id: "chinedu-o",
+    name: "Chinedu O.",
+    initials: "CO",
+    lga: "Nassarawa LGA",
+    submittedAt: "Fri 28 Nov",
+    responsesCount: 40,
+    flaggedCount: 1,
+    status: "sent_back",
+  },
+  {
+    id: "ibrahim-m",
+    name: "Ibrahim M.",
+    initials: "IM",
+    lga: "Nassarawa LGA",
+    submittedAt: "Fri 28 Nov",
+    responsesCount: 40,
+    flaggedCount: 0,
+    status: "approved",
+  },
 ];
 
 const progressData: ProgressTabData = {
   stats: [
     { label: "Households done",       value: "104 of 200", caption: "52% of the target",                    progressPct: 52 },
-    { label: "Plan for end of today", value: "120",        caption: "On track. 16 more expected today.",     accent: "default" },
+    { label: "Plan for end of today", value: "120",        caption: "On track. 16 more expected today." },
     { label: "Need a look",           value: "3",          caption: "Responses flagged by automatic checks", accent: "warn" },
-    { label: "Last update",           value: "3:41 pm",    caption: "Responses arrive as each phone syncs",  accent: "default" },
+    { label: "Last update",           value: "3:41 pm",    caption: "Responses arrive as each phone syncs" },
   ],
   enumerators: [
-    { id: "e1", name: "Ibrahim M.", initials: "IM", lga: "Nassarawa LGA", done: "19 of 40", donePct: 47, barAccent: "trust", today: 3, lastSync: "1:12 pm",  status: "on_track" },
-    { id: "e2", name: "Aisha B.",   initials: "AB", lga: "Tarauni LGA",   done: "27 of 40", donePct: 67, barAccent: "trust", today: 7, lastSync: "3:41 pm",  status: "on_track" },
-    { id: "e3", name: "Fatima S.",  initials: "FS", lga: "Tarauni LGA",   done: "24 of 40", donePct: 60, barAccent: "trust", today: 6, lastSync: "3:20 pm",  status: "on_track" },
-    { id: "e4", name: "Chinedu O.", initials: "CO", lga: "Nassarawa LGA", done: "19 of 40", donePct: 47, barAccent: "trust", today: 5, lastSync: "2:58 pm",  status: "on_track" },
-    { id: "e5", name: "Zainab Y.",  initials: "ZY", lga: "Nassarawa LGA", done: "15 of 40", donePct: 37, barAccent: "warn",  today: 4, lastSync: "12:15 pm", status: "behind" },
+    { id: "ibrahim-m",  name: "Ibrahim M.", initials: "IM", lga: "Nassarawa LGA", done: "19 of 40", donePct: 47, barAccent: "trust", today: 3, lastSync: "1:12 pm",  status: "on_track" },
+    { id: "aisha-b",    name: "Aisha B.",   initials: "AB", lga: "Tarauni LGA",   done: "27 of 40", donePct: 67, barAccent: "trust", today: 7, lastSync: "3:41 pm",  status: "on_track" },
+    { id: "fatima-s",   name: "Fatima S.",  initials: "FS", lga: "Tarauni LGA",   done: "24 of 40", donePct: 60, barAccent: "trust", today: 6, lastSync: "3:20 pm",  status: "on_track" },
+    { id: "chinedu-o",  name: "Chinedu O.", initials: "CO", lga: "Nassarawa LGA", done: "19 of 40", donePct: 47, barAccent: "trust", today: 5, lastSync: "2:58 pm",  status: "on_track" },
+    { id: "zainab-y",   name: "Zainab Y.",  initials: "ZY", lga: "Nassarawa LGA", done: "15 of 40", donePct: 37, barAccent: "warn",  today: 4, lastSync: "12:15 pm", status: "behind" },
   ],
   targetPerEnumerator: 40,
   needALook: [
-    {
-      id: "n1",
-      label: "Household 14 · Aisha B.",
-      reason: "Finished in 4 min. Most take about 19.",
-      href: `/researcher/projects/${PROJECT_SLUG}/flagged/household-14`,
-    },
-    {
-      id: "n2",
-      label: "Household 31 · Chinedu O.",
-      reason: "Location is outside the project area.",
-      href: `/researcher/projects/${PROJECT_SLUG}/flagged/household-31`,
-    },
-    {
-      id: "n3",
-      label: "Households 9 and 12 · Zainab Y.",
-      reason: "Answers are almost the same.",
-      href: `/researcher/projects/${PROJECT_SLUG}/flagged/households-9-12`,
-    },
+    { id: "n1", label: "Household 14 · Aisha B.",         reason: "Finished in 4 min. Most take about 19.",  href: `/researcher/projects/${PROJECT_SLUG}/flagged/household-14` },
+    { id: "n2", label: "Household 31 · Chinedu O.",       reason: "Location is outside the project area.",   href: `/researcher/projects/${PROJECT_SLUG}/flagged/household-31` },
+    { id: "n3", label: "Households 9 and 12 · Zainab Y.", reason: "Answers are almost the same.",            href: `/researcher/projects/${PROJECT_SLUG}/flagged/households-9-12` },
   ],
   dailyBars: [
     { label: "Mon 24", value: 38 },
@@ -108,7 +142,37 @@ const teamData: TeamTabData = {
   ],
 };
 
-const props: FieldworkMonitoringProps = {
+const paymentsData: PaymentsPageData = {
+  stats: {
+    paidIn:            { value: 110_000, caption: "1 project funded" },
+    paidToEnumerators: { value:  60_000, caption: "3 payouts" },
+    waitingApproval:   { value:  40_000, caption: "2 enumerators" },
+    serviceFees:       { value:  10_000, caption: "10% of fieldwork" },
+  },
+  transactions: [
+    { id: "t1", date: "28 Nov", what: "Payout to Ibrahim Musa",   whatDetail: "Household water use survey · 40 approved", reference: "PSK-PO-88213",  amount: 20_000,  status: "successful" },
+    { id: "t2", date: "28 Nov", what: "Payout to Aisha Yusuf",    whatDetail: "Household water use survey · 40 approved", reference: "PSK-PO-88214",  amount: 20_000,  status: "processing" },
+    { id: "t3", date: "27 Nov", what: "Payout to Chinedu Okafor", whatDetail: "Household water use survey · 20 approved", reference: "PSK-PO-88190",  amount: 20_000,  status: "successful" },
+    { id: "t4", date: "20 Nov", what: "Project funded · bank transfer", whatDetail: "Household water use survey",         reference: "PSK-TRF-55102", amount: 110_000, status: "received" },
+    { id: "t5", date: "20 Nov", what: "Card payment",              whatDetail: "Household water use survey",             reference: "PSK-CRD-55087", amount: 110_000, status: "failed",  statusNote: "Not charged" },
+    { id: "t6", date: "14 Oct", what: "Refund of unused funds",   whatDetail: "Market prices study",                    reference: "PSK-RF-30411",  amount: 6_000,   status: "refunded" },
+  ],
+  projectSummary: {
+    projectTitle: "Household water use survey",
+    funded: 110_000,
+    paidToEnumerators: 60_000,
+    waitingApproval: 40_000,
+    serviceFee: 10_000,
+    remainderLabel: "Not yet used",
+    remainder: 0,
+  },
+  projectOptions: ["Household water use survey", "Clinic exit interviews", "Market prices study"],
+};
+
+const props: FieldworkMonitoringProps & {
+  bannerLine2?: string;
+  paymentsData?: PaymentsPageData;
+} = {
   project: {
     id: PROJECT_SLUG,
     title: "Household water use survey",
@@ -119,19 +183,19 @@ const props: FieldworkMonitoringProps = {
     teamCount: 5,
   },
   stepper,
-  bannerMessage:
-    "All 5 enumerators have submitted. Please review by Fri 8 Dec. " +
-    "To pay an enumerator, approve their work. Work sent back gives them 3 days to resubmit.",
+  bannerMessage: "All 5 enumerators have submitted. Review by Fri, 5 Dec.",
+  bannerLine2: "Each enumerator is paid after approval. Unreviewed work goes to our team for review.",
   stats: {
-    responsesSubmitted: { value: 200, caption: "Target reached · 200 responses" },
-    approved:           { value: "1 of 5", caption: "Includes ₦22,000 per person" },
-    waitingForYou:      { value: 3, caption: "Submitted, awaiting review" },
-    sentBack:           { value: 1, caption: "Enumerator is resubmitting" },
+    responsesSubmitted: { value: 200, caption: "Target reached" },
+    approved:           { value: "1 of 5", caption: "Ibrahim M. · ₦20,000 paid" },
+    waitingForYou:      { value: 3, caption: "Enumerators to review" },
+    sentBack:           { value: 1, caption: "Chinedu O. is replying" },
   },
-  payPerEnumerator: "₦22,000",
+  payPerEnumerator: "₦20,000",
   submissions,
   progressData,
   teamData,
+  paymentsData,
 };
 
 export default function FieldworkMonitoringPage() {

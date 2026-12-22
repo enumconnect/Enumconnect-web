@@ -22,7 +22,7 @@ export function EnumeratorCard({
   const type = PROJECT.type.toLowerCase();
   const place = `${e.lga}, ${e.state}${e.distanceKm !== undefined ? ` (${e.distanceKm} km)` : ""}`;
   return (
-    <li className="flex gap-4 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg-surface)] p-4">
+    <li className="flex flex-wrap gap-3 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg-surface)] p-4 sm:gap-4">
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[color:var(--color-control-trust)] text-sm font-bold text-white">
         {e.initials}
       </span>
@@ -60,8 +60,8 @@ export function EnumeratorCard({
           ))}
         </div>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        <div className="flex items-center gap-3">
+      <div className="flex w-full flex-row flex-wrap items-center justify-between gap-2 lg:w-auto lg:flex-col lg:items-end">
+        <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={onView} className={link}>
             View profile
           </button>

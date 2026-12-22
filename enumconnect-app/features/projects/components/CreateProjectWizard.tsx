@@ -123,14 +123,14 @@ export function CreateProjectWizard() {
       <Link href="/researcher/dashboard" onClick={guard} className="text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
         ← Back to dashboard
       </Link>
-      <div role="heading" aria-level={1} className="mt-2 text-[32px] leading-10 font-extrabold text-[color:var(--color-text-link)]">
+      <div role="heading" aria-level={1} className="mt-2 text-[clamp(26px,7vw,32px)] leading-tight font-extrabold text-[color:var(--color-text-link)]">
         Create a Project
       </div>
       <p className="mt-1 text-sm leading-5 text-[color:var(--color-text-secondary)]">
         Create your research project and find field professionals.
       </p>
 
-      <div className="mt-8 grid grid-cols-[320px_1fr] items-start gap-8">
+      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-8">
         <aside className="flex flex-col gap-4">
           <ol className="flex flex-col gap-1 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg-surface)] p-3">
             {STEPS.map((s, i) => {
@@ -194,8 +194,8 @@ export function CreateProjectWizard() {
           </div>
         </aside>
 
-        <main className="rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg-surface)] p-10">
-          <div className="flex items-start justify-between gap-6">
+        <main className="min-w-0 rounded-xl border border-[color:var(--color-border)] bg-[color:var(--color-bg-surface)] p-4 sm:p-6 lg:p-10">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
             <div>
               <div className="text-xs leading-4 font-semibold text-[color:var(--color-control-trust)]">
                 Step {step + 1} of {STEPS.length}
@@ -204,7 +204,7 @@ export function CreateProjectWizard() {
                 {current.heading}
               </div>
             </div>
-            <div className="mt-2 h-1.5 w-60 rounded-full bg-[color:var(--color-tab-track)]">
+            <div className="h-1.5 w-full max-w-60 rounded-full bg-[color:var(--color-tab-track)] sm:mt-2">
               <div
                 className="h-full rounded-full bg-[color:var(--color-control-trust)]"
                 style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
@@ -236,7 +236,7 @@ export function CreateProjectWizard() {
             </div>
           ) : null}
 
-          <div className="mt-10 flex items-center justify-between border-t border-[color:var(--color-border)] pt-6">
+          <div className="mt-8 flex flex-col gap-4 border-t border-[color:var(--color-border)] pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
             {step === 0 ? (
               <Link href="/researcher/dashboard" onClick={guard} className={outlineBtn}>
                 Back
@@ -246,14 +246,14 @@ export function CreateProjectWizard() {
                 Back
               </button>
             )}
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 sm:justify-end sm:gap-6">
               <button type="button" onClick={saveDraft} className="text-sm font-bold text-[color:var(--color-text-link)]">
                 Save draft
               </button>
               <button
                 type="button"
                 onClick={next}
-                className="inline-flex h-12 items-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-6 text-sm font-bold text-white"
+                className="inline-flex h-12 items-center justify-center rounded-[var(--radius-md)] bg-[color:var(--color-primary)] px-6 text-sm font-bold text-white"
               >
                 {current.action}
               </button>
@@ -263,19 +263,19 @@ export function CreateProjectWizard() {
       </div>
 
       {leaving ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40" onClick={() => setLeaving(false)}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setLeaving(false)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="unsaved-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-[360px] rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-[360px] rounded-xl bg-white p-5 shadow-xl sm:p-6"
           >
             <div id="unsaved-title" className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
               You have unsaved changes.
             </div>
             <p className="mt-1 text-xs leading-4 text-[color:var(--color-text-secondary)]">Save your draft before leaving.</p>
-            <div className="mt-5 flex items-center justify-end gap-3">
+            <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 onClick={() => router.push("/researcher/dashboard")}
@@ -300,13 +300,13 @@ export function CreateProjectWizard() {
       ) : null}
 
       {confirming ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40" onClick={() => setConfirming(false)}>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" onClick={() => setConfirming(false)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="publish-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-[380px] rounded-xl bg-white p-6 shadow-xl"
+            className="w-full max-w-[380px] rounded-xl bg-white p-5 shadow-xl sm:p-6"
           >
             <div id="publish-title" className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
               Publish Your Project?
@@ -314,7 +314,7 @@ export function CreateProjectWizard() {
             <p className="mt-1 text-xs leading-4 text-[color:var(--color-text-secondary)]">
               Your project will be visible to eligible enumerators to view and apply.
             </p>
-            <div className="mt-5 flex items-center justify-end gap-3">
+            <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
@@ -340,7 +340,7 @@ export function CreateProjectWizard() {
           role="status"
           className="fixed bottom-6 left-6 z-50 max-w-sm rounded-[var(--radius-md)] border border-[color:var(--color-border)] border-l-4 border-l-[color:var(--color-control-trust)] bg-white px-4 py-3 text-xs leading-4 text-[color:var(--color-text-body)] shadow-lg"
         >
-          Your project has been saved as a draft. You can continue editing it whenever you're ready.
+          Your project has been saved as a draft. You can continue editing it whenever you&apos;re ready.
         </div>
       ) : null}
     </div>

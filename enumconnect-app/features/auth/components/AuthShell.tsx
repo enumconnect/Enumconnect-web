@@ -67,6 +67,7 @@ export type ShellContent = {
   points?: string[];
   photo?: string;
   card?: ReactNode;
+  showMobileHero?: boolean;
 };
 
 export function AuthShell({
@@ -82,6 +83,7 @@ export function AuthShell({
   points = defaultPoints,
   photo = "/enumerator-photo.png",
   card = <SampleCard />,
+  showMobileHero = false,
   children,
 }: ShellContent & { topRight: ReactNode; className?: string; children: ReactNode }) {
   return (
@@ -123,9 +125,37 @@ export function AuthShell({
         </div>
         <p className="relative mt-auto pt-8 text-sm leading-5">Reliable Research. Empowered Professionals.</p>
       </aside>
+      {showMobileHero ? (
+        <section className="hidden min-h-[344px] bg-[color:var(--color-primary)] px-9 pt-8 pb-8 text-[color:var(--color-text-on-action)] max-[900px]:block max-[480px]:min-h-[344px] max-[480px]:px-6">
+          <img src="/logo-white.png" alt="EnumConnect" className="h-8 w-[120px]" />
+          <div
+            role="heading"
+            aria-level={1}
+            className="mt-7 text-[36px] leading-[44px] font-extrabold tracking-[-0.5px] max-[480px]:text-[32px] max-[480px]:leading-[38px]"
+          >
+            {headline}
+          </div>
+          <ul className="mt-5 flex flex-col gap-3 text-[18px] leading-[24px] max-[480px]:text-[17px]">
+            {points.map((t) => (
+              <li key={t} className="flex items-center gap-3">
+                <Tick />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <main className="relative min-h-screen min-w-0 bg-[color:var(--color-bg-page)]">
-        <p className="absolute top-[38px] right-[clamp(24px,4.4vw,52px)] text-sm leading-5 text-[color:var(--color-text-secondary)] max-[900px]:right-6">{topRight}</p>
-        <div className="mx-auto w-[min(394px,calc(100%-48px))] max-[900px]:w-full max-[900px]:px-6 max-[480px]:px-4">{children}</div>
+        <p className="absolute top-[38px] right-[clamp(24px,4.4vw,52px)] text-sm leading-5 text-[color:var(--color-text-secondary)] max-[900px]:hidden">{topRight}</p>
+        <div className="mx-auto w-[min(394px,calc(100%-48px))] max-[900px]:w-full max-[900px]:px-6 max-[480px]:px-4">
+          {children}
+          <p className="hidden text-center text-sm leading-5 text-[color:var(--color-text-secondary)] max-[900px]:mt-10 max-[900px]:block max-[900px]:pb-2">
+            {topRight}
+          </p>
+          <p className="hidden text-center text-sm leading-5 text-[color:var(--color-text-secondary)] max-[900px]:mt-5 max-[900px]:block max-[900px]:pb-8">
+            Reliable Research. Empowered Professionals.
+          </p>
+        </div>
       </main>
     </div>
   );

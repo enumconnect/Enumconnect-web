@@ -57,7 +57,7 @@ function Summary({ title, onEdit, rows }: { title: string; onEdit: () => void; r
       </div>
       <dl className="mt-3 flex flex-col gap-2">
         {rows.map(([k, v]) => (
-          <div key={k} className="grid grid-cols-[150px_1fr] gap-4 text-xs leading-4">
+          <div key={k} className="grid grid-cols-[minmax(90px,150px)_minmax(0,1fr)] gap-3 text-xs leading-4 sm:gap-4">
             <dt className={gray}>{k}</dt>
             <dd className="min-w-0 truncate text-[color:var(--color-text-body)]">{v || "Not set"}</dd>
           </div>
