@@ -1,4 +1,4 @@
-import type { ProfileFields, ProfileLocation,  Researcher } from "../type";
+import type { ProfileFields, Researcher } from "../type";
 
 export type ResearcherProfileDraft = {
   fullName: string;
@@ -6,7 +6,7 @@ export type ResearcherProfileDraft = {
   phone: string;
   institution: string;
   researchAreas: string[];
-  fieldworkLocations: ProfileLocation[];
+  fieldworkLocations: string[];
   profile: ProfileFields;
 };
 
@@ -101,16 +101,7 @@ function isProfileDraft(value: unknown): value is ResearcherProfileDraft {
     Array.isArray(draft.researchAreas) &&
     draft.researchAreas.every((area) => typeof area === "string") &&
     Array.isArray(draft.fieldworkLocations) &&
-    draft.fieldworkLocations.every(
-      (location: unknown) =>
-        typeof location === "object" &&
-        location !== null &&
-        "state" in location &&
-        typeof location.state === "string" &&
-        "lgas" in location &&
-        Array.isArray(location.lgas) &&
-        location.lgas.every((lga: unknown) => typeof lga === "string"),
-    ) &&
+    draft.fieldworkLocations.every((location) => typeof location === "string") &&
     typeof profile === "object" &&
     profile !== null &&
     "department" in profile &&
