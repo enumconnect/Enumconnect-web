@@ -275,7 +275,7 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
   const tabs: [Tab, string][] = [
     ["applicants", `Applicants (${people.length})`],
     ["shortlist", `Shortlist (${shortlist.length})`],
-    ["details", "Project details"],
+    ["details", "Project Details"],
     ["messages", "Messages"],
   ];
 
@@ -291,7 +291,7 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
         <div role="heading" aria-level={1} className="text-[32px] leading-10 font-extrabold text-[color:var(--color-text-link)]">
           {PROJECT.title}
         </div>
-        <span className="rounded-md bg-[#e3f2ff] px-2 py-0.5 text-[11px] leading-4 font-semibold text-[#1d5fbf]">Applications open</span>
+        <span className="rounded-md bg-[#e3f2ff] px-2 py-0.5 text-[11px] leading-4 font-semibold text-[#1d5fbf]">Open</span>
       </div>
       <p className={`mt-1 text-sm leading-5 ${grayText}`}>
         {PROJECT.state} · {joinList(PROJECT.sites)} LGAs · {PROJECT.dates} · {SLOTS} enumerators × {formatNaira(PAY)} · applications close {CLOSES}
@@ -334,84 +334,97 @@ export function ApplicantsScreen({ empty = false }: { empty?: boolean }) {
         <div className="min-w-0">
           {tab === "details" || tab === "messages" ? (
             <div className="rounded-xl border border-dashed border-[color:var(--color-border-default)] p-10 text-center text-sm text-[color:var(--color-text-secondary)]">
-              {tab === "details" ? "Project details" : "Messages"} will be built from its own design.
-            </div>
-          ) : people.length === 0 ? (
-            <div className={`${card} flex flex-col items-center px-8 py-14 text-center`}>
-              <span className="grid size-14 place-items-center rounded-full bg-[color:var(--color-bg-selected)] text-xl font-bold text-[color:var(--color-primary)]">
-                0
-              </span>
-              <div className="mt-4 text-base leading-6 font-bold text-[color:var(--color-text-primary)]">No applications yet</div>
-              <p className={`mt-2 max-w-[420px] text-sm leading-5 ${grayText}`}>
-                Your project is live. Verified enumerators in {joinList(PROJECT.sites)} can see it and apply until {CLOSES}. We&apos;ll notify you as each application comes in.
-              </p>
-              <button type="button" onClick={() => setTab("details")} className="mt-6 text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
-                View project details
-              </button>
+              {tab === "details" ? "Project Details" : "Messages"} will be built from its own design.
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2">
-                <select aria-label="LGA" value={lga} onChange={(e) => setLga(e.target.value)} className={pill}>
-                  <option value="">LGA: All</option>
-                  {lgas.map((l) => (
-                    <option key={l} value={l}>
-                      LGA: {l}
-                    </option>
-                  ))}
-                </select>
-                <select aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)} className={pill}>
-                  <option value="">Language: All</option>
-                  {languages.map((l) => (
-                    <option key={l} value={l}>
-                      Language: {l}
-                    </option>
-                  ))}
-                </select>
-                <select aria-label="Rating" value={rating} onChange={(e) => setRating(e.target.value)} className={pill}>
-                  <option value="">Rating: Any</option>
-                  <option value="4.5">Rating: 4.5 and up</option>
-                  <option value="4">Rating: 4 and up</option>
-                  <option value="new">Rating: New</option>
-                </select>
-                <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={`${pill} ml-auto`}>
-                  {SORTS.map((s) => (
-                    <option key={s} value={s}>
-                      Sort: {s}
-                    </option>
-                  ))}
-                </select>
+              <div className="mb-4">
+                <div role="heading" aria-level={2} className="text-base leading-6 font-bold text-[color:var(--color-text-primary)]">
+                  Project Applicants
+                </div>
+                <p className={`text-xs leading-4 ${grayText}`}>Review applicants and select the best fit for your project.</p>
               </div>
-              <p className="mt-3 text-xs leading-4 font-semibold text-[color:var(--color-banner-text)]">
-                All {people.length} applicants are verified and meet your requirements.
-              </p>
-              {shown.length === 0 ? (
-                <div className="mt-3 rounded-xl border border-dashed border-[color:var(--color-border-default)] p-8 text-center text-sm text-[color:var(--color-text-secondary)]">
-                  {tab === "shortlist"
-                    ? "No one is shortlisted yet. Tap the star on an applicant to keep them here."
-                    : "No applicants match these filters."}
+              {people.length === 0 ? (
+                <div className={`${card} flex flex-col items-center px-8 py-14 text-center`}>
+                  <span className="grid size-14 place-items-center rounded-full bg-[color:var(--color-bg-selected)] text-xl font-bold text-[color:var(--color-primary)]">
+                    0
+                  </span>
+                  <div className="mt-4 text-base leading-6 font-bold text-[color:var(--color-text-primary)]">No Applications Yet</div>
+                  <p className={`mt-2 max-w-[420px] text-sm leading-5 ${grayText}`}>
+                    Invite enumerators to apply, or wait for applicants to discover your project.
+                  </p>
+                  <Link
+                    href={`/researcher/projects/${params.id}/find-enumerators`}
+                    className="mt-6 text-xs leading-4 font-bold text-[color:var(--color-text-link)]"
+                  >
+                    Find enumerators
+                  </Link>
                 </div>
               ) : (
-                <ul className="mt-3 flex flex-col gap-3">
-                  {shown.map((a) => (
-                    <ApplicantCard
-                      key={a.id}
-                      a={a}
-                      selected={selected.includes(a.id)}
-                      shortlisted={shortlist.includes(a.id)}
-                      full={full}
-                      onSelect={() => toggleSelect(a.id)}
-                      onShortlist={() => toggleShortlist(a.id)}
-                      onView={() => setViewing(a.id)}
-                    />
-                  ))}
-                </ul>
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select aria-label="LGA" value={lga} onChange={(e) => setLga(e.target.value)} className={pill}>
+                      <option value="">LGA: All</option>
+                      {lgas.map((l) => (
+                        <option key={l} value={l}>
+                          LGA: {l}
+                        </option>
+                      ))}
+                    </select>
+                    <select aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)} className={pill}>
+                      <option value="">Language: All</option>
+                      {languages.map((l) => (
+                        <option key={l} value={l}>
+                          Language: {l}
+                        </option>
+                      ))}
+                    </select>
+                    <select aria-label="Rating" value={rating} onChange={(e) => setRating(e.target.value)} className={pill}>
+                      <option value="">Rating: Any</option>
+                      <option value="4.5">Rating: 4.5 and up</option>
+                      <option value="4">Rating: 4 and up</option>
+                      <option value="new">Rating: New</option>
+                    </select>
+                    <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={`${pill} ml-auto`}>
+                      {SORTS.map((s) => (
+                        <option key={s} value={s}>
+                          Sort: {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <p className="mt-3 text-xs leading-4 font-semibold text-[color:var(--color-banner-text)]">
+                    All applicants have verified profiles.
+                  </p>
+                  {shown.length === 0 ? (
+                    <div className="mt-3 rounded-xl border border-dashed border-[color:var(--color-border-default)] p-8 text-center text-sm text-[color:var(--color-text-secondary)]">
+                      {tab === "shortlist"
+                        ? "No one is shortlisted yet. Tap the star on an applicant to keep them here."
+                        : "No applicants match these filters."}
+                    </div>
+                  ) : (
+                    <ul className="mt-3 flex flex-col gap-3">
+                      {shown.map((a) => (
+                        <ApplicantCard
+                          key={a.id}
+                          a={a}
+                          selected={selected.includes(a.id)}
+                          shortlisted={shortlist.includes(a.id)}
+                          full={full || offersSent}
+                          onSelect={() => toggleSelect(a.id)}
+                          onShortlist={() => toggleShortlist(a.id)}
+                          onView={() => setViewing(a.id)}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                  {hidden > 0 ? (
+                    <button type="button" onClick={() => setShowAll(true)} className="mt-4 text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
+                      Show {hidden} more applicants
+                    </button>
+                  ) : null}
+                </>
               )}
-              {hidden > 0 ? (
-                <button type="button" onClick={() => setShowAll(true)} className="mt-4 text-xs leading-4 font-bold text-[color:var(--color-text-link)]">
-                  Show {hidden} more applicants
-                </button>
-              ) : null}
             </>
           )}
         </div>
