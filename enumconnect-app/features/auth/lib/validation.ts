@@ -55,3 +55,8 @@ export const loginSchema = z.object({
 export const resetPasswordSchema = z.object({
   password: passwordSchema,
 });
+
+export const resendSignupEmailSchema = z.object({
+  email: emailSchema,
+  role: z.enum(["researcher", "enumerator"]),
+});

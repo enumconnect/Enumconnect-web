@@ -1,15 +1,9 @@
 import "server-only";
-import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { emailSchema } from "@/features/auth/lib/validation";
-
-const resendSchema = z.object({
-  email: emailSchema,
-  role: z.enum(["researcher", "enumerator"]),
-});
+import { resendSignupEmailSchema } from "@/features/auth/lib/validation";
 
 export async function POST(request: Request) {
-  const parsed = resendSchema.safeParse(await request.json().catch(() => null));
+  const parsed = resendSignupEmailSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }

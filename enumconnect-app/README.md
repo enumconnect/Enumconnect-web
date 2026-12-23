@@ -16,6 +16,27 @@ If you are already inside `enumconnect-app`, skip the `cd` command. If the termi
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## API documentation
+
+With the app running, open [Swagger UI](http://localhost:3000/api-docs). The [OpenAPI JSON](http://localhost:3000/api/openapi) can also be imported into Postman. Both use the same origin as the app, so they work on other development ports and deployed environments too.
+
+Use **Try it out** on `POST /api/auth/login` with a test account first. Supabase sets session cookies, which the browser sends automatically on subsequent requests. The cookie name depends on your Supabase project; do not enter a bearer token or manually paste an HttpOnly cookie into Swagger's Authorize dialog. Researcher endpoints require an active researcher account. Recovery links must be opened in the same browser before testing a password reset. Supabase credentials and database migrations are still required for database-backed requests; the documentation itself can load without them.
+
+The reference includes implemented authentication, account, researcher-profile, photo-upload, and email-callback handlers. UI screens with no implemented HTTP handler are not advertised as APIs. The profile-photo workflow is: request a signed URL, upload the bytes to Supabase, then attach the returned path through the profile PATCH endpoint.
+
+When adding or changing a route, update `lib/api/openapi.ts`. Request schemas are generated from the existing Zod validators in input mode; descriptions document runtime checks such as valid state/LGA pairs and upload ownership. Keep response definitions in step with the handlers.
+
+Run the route coverage and schema-reference check against a running app:
+
+```powershell
+npm run docs:check
+# If the app uses a different port:
+$env:API_DOCS_BASE_URL = "http://localhost:3001"
+npm run docs:check
+```
+
+This check fails if an exported API route method is missing from the specification, an unimplemented method is documented, operation IDs are duplicated, or a schema reference is broken. Swagger's internal JavaScript asset under `/api-docs/` is excluded. Next.js's automatic HEAD/OPTIONS responses are not separately listed unless explicitly exported by a handler.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load Nunito from Google Fonts.
 
 ## Learn More
